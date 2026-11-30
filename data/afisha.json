@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-11-29T23:28:53.404Z",
+  "updatedAt": "2026-11-30T05:03:08.469Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:11:30:weather",
+      "title": "Декабрь в столице начнется с +17°, а к концу недели похолодает до 0°",
+      "description": "Прогноз погоды в Ташкенте на рабочую неделю с 30 ноября по 4 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/11/30/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/11/4173ed4513b15519d7975fff4d3014ab_m.webp",
+      "category": "city",
+      "published": 1796012884000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:11:28:neon-alisa",
       "title": "От заказа до прибыли: как NEON Alisa помогает ресторанам Узбекистана",
@@ -137,16 +147,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/11/db4431dbdf9aa12537e063cd4b781bc1_m.webp",
       "category": "city",
       "published": 1795438800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:23:bus",
-      "title": "В Ташкенте запустили новый автобусный маршрут до поселка Кенсай",
-      "description": "На маршруте работают 10 автобусов средней вместимости.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/23/bus",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/d2b862f5115cfa56810e01b6d7a215b9_m.webp",
-      "category": "city",
-      "published": 1795434773000,
       "venue": null
     },
     {
