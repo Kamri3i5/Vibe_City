@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-11-30T17:44:39.429Z",
+  "updatedAt": "2026-12-01T08:04:39.113Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:01:mobiuz",
+      "title": "12 лет Mobiuz: миллионы абонентов и новый этап развития",
+      "description": "1 декабря мобильный оператор отмечает 12 лет и встречает этот день на старте самого масштабного этапа в своей истории. В честь праздника абоненты получают бонусный интернет, а уже завтра компания представит новый совместный продукт с партнером.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/01/mobiuz",
+      "image": "https://www.afisha.uz/uploads/media/2026/11/2fd8b0c8a0062675dac3ddd385dd0e98_m.webp",
+      "category": "city",
+      "published": 1796097600000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:11:30:dafna",
       "title": "Пять офисных кресел от 675 тысяч сумов: как выбрать модель под свой рабочий день",
@@ -14,10 +24,10 @@
       "venue": null
     },
     {
-      "id": "ru:concerts:2026:11:30:konsert",
+      "id": "ru:concerts:2026:11:30:conserts",
       "title": "Концерты декабря 2026, которые стоит посетить в Ташкенте",
-      "description": "",
-      "url": "https://www.afisha.uz/ru/concerts/2026/11/30/konsert",
+      "description": "Среди декабрьской суеты хочется немного отвлечься, найти время для себя и сходить на концерт. Тем более, что поводов хватает.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/11/30/conserts",
       "image": "https://www.afisha.uz/uploads/media/2026/11/e6f37d02af485d8fb9eb5109fb314df1_m.webp",
       "category": "concert",
       "published": 1796041560000,
@@ -153,16 +163,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/11/218236ae2384bcbd7d59d50d21ba4970_m.webp",
       "category": "exhibition",
       "published": 1795684080000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:26:missuniverse-2026",
-      "title": "Узбекистан принял участие в «Мисс Вселенная 2026»",
-      "description": "В Пуэрто-Рико прошел 75-й конкурс «Мисс Вселенная», который собрал представительниц 116 стран и территорий.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/26/missuniverse-2026",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/e6e553c933079215a82645bf0fcc86fa_m.webp",
-      "category": "city",
-      "published": 1795670820000,
       "venue": null
     },
     {
