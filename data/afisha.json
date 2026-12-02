@@ -1,8 +1,34 @@
 {
-  "updatedAt": "2026-12-01T08:04:39.113Z",
+  "updatedAt": "2026-12-02T09:43:42.292Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:concerts:2026:12:02:transfer",
+      "title": "Концерт Lvbel C5 перенесен",
+      "description": "Выступление рэпера Lvbel C5, которое должно было состояться в Humo Arena, перенесли.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/02/transfer",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/b0a4a990f8055eb1849677ff2e317faa_m.webp",
+      "category": "concert",
+      "published": 1796201570000,
+      "venue": {
+        "name": "Humo Arena",
+        "coords": [
+          41.308,
+          69.2519
+        ]
+      }
+    },
+    {
+      "id": "ru:concerts:2026:12:02:cancellations",
+      "title": "Концерт группы «Секрет» в Ташкенте отменили",
+      "description": "Выступление группы «Секрет» с программой «Секрет FM», которое должно было пройти 11 декабря во Дворце национального киноискусства «Панорама», отменено.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/02/cancellations",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/d877be9ebbae0bd16202a42d41e09f3e_m.webp",
+      "category": "concert",
+      "published": 1796200339000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:01:mobiuz",
       "title": "12 лет Mobiuz: миллионы абонентов и новый этап развития",
@@ -289,26 +315,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/10/d7b8feaa95444747e5a07f85e7a6d183_m.webp",
       "category": "concert",
       "published": 1791369060000,
-      "venue": null
-    },
-    {
-      "id": "ru:concerts:2026:10:06:concert",
-      "title": "Концерты октября, которые стоит посетить в Ташкенте",
-      "description": "Собрали главные концерты октября в Ташкенте — выбирайте исполнителей, даты и площадки и планируйте музыкальные вечера заранее.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/10/06/concert",
-      "image": "https://www.afisha.uz/uploads/media/2026/10/93865e213e8475e68d55a7330f347023_m.webp",
-      "category": "concert",
-      "published": 1791265680000,
-      "venue": null
-    },
-    {
-      "id": "ru:concerts:2026:09:30:shakira",
-      "title": "Шакира выступит в Бишкеке",
-      "description": "Концерт станет первым выступлением Шакиры в Центральной Азии в рамках текущего мирового тура.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/09/30/shakira",
-      "image": "https://www.afisha.uz/uploads/media/2026/09/bdd9369d45be2592b317063958c248ef_m.webp",
-      "category": "concert",
-      "published": 1790759760000,
       "venue": null
     },
     {
