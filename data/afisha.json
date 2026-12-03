@@ -1,8 +1,68 @@
 {
-  "updatedAt": "2026-12-02T09:43:42.292Z",
+  "updatedAt": "2026-12-03T14:06:16.659Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:concerts:2026:12:03:richter-trio-rescheduled",
+      "title": "Концерт Richter Trio перенесен",
+      "description": "Выступление запланировано на 24 марта 2027 года.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/03/richter-trio-rescheduled",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/169805b9b95c0c4b2fdc811a6fe69968_m.webp",
+      "category": "concert",
+      "published": 1796299686000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:03:roads",
+      "title": "В Ташкенте 4 декабря временно ограничат движение на некоторых улицах",
+      "description": "Водителей просят учитывать изменения при планировании поездок, выбирать объездные маршруты и следовать указаниям сотрудников дорожной службы.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/03/roads",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/b4a01c90ca6ccef9b1f361162024b873_m.webp",
+      "category": "city",
+      "published": 1796277814000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:03:suvenirlar-a22ad5",
+      "title": "Что привезти из Узбекистана? Советы мастеров из Бухары, Хивы и Ферганской долины",
+      "description": "Как выбрать маргиланский атлас, сколько времени уходит на хивинский ковер и какой браслет в Бухаре дарят невесте? Ремесленники из разных регионов Узбекистана рассказали Afisha.uz, что стоит привезти из поездки и о чем спросить перед покупкой.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/03/suvenirlar-a22ad5",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/0adf8b138d25019d1db8580859a18e97_m.webp",
+      "category": "city",
+      "published": 1796277600000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:02:mediapark",
+      "title": "4 декабря в MEDIAPARK пройдёт Barakali tun — ночь скидок до 70%",
+      "description": "4 декабря с 18:00 до 00:00 в магазинах MEDIAPARK, на сайте и в мобильном приложении в рамках акции Barakali tun будут действовать скидки на технику до 70%.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/02/mediapark",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/369deaa19d68b5819854e0bb8046ff1a_m.webp",
+      "category": "city",
+      "published": 1796220000000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:02:recreation-areas",
+      "title": "12 зон отдыха рядом с Ташкентом для семейного отдыха и поездки с родителями",
+      "description": "Собрали варианты для аренды коттеджей и номеров на несколько человек, где можно устроить семейный выезд, организовать праздник или просто провести время вместе за городом.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/02/recreation-areas",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/2e46233e94f2cf96dd8c2c0b80050eb9_m.webp",
+      "category": "city",
+      "published": 1796208632000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:02:mobiuz",
+      "title": "Mobiuz и Ассоциация киберспорта Узбекистана стали стратегическими партнерами",
+      "description": "Мобильный оператор Mobiuz и Ассоциация киберспорта Узбекистана заключили соглашение о совместном развитии киберспорта в стране. Первым результатом партнерства стал запуск игрового тарифа GG для любителей PUBG Mobile.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/02/mobiuz",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/5d0f327cea31ee996455cbb7c3c1782f_m.webp",
+      "category": "city",
+      "published": 1796205600000,
+      "venue": null
+    },
     {
       "id": "ru:concerts:2026:12:02:transfer",
       "title": "Концерт Lvbel C5 перенесен",
@@ -123,62 +183,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/11/f584af08f091d859e18258585e9e76cf_m.webp",
       "category": "city",
       "published": 1795867200000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:28:tiff-2026",
-      "title": "Узбекистан в миниатюре и путешествия по миру: что посмотреть на туристической ярмарке TITF 2026",
-      "description": "Какие стенды стоит обратить внимание и чем интересна TITF 2026 не только представителям туристического бизнеса, но и путешественникам.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/28/tiff-2026",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/5292b695264c4a63d4451e89028f193e_m.webp",
-      "category": "city",
-      "published": 1795845600000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:27:28-29-november",
-      "title": "Куда пойти на выходных в Ташкенте, 28 и 29 ноября",
-      "description": "Семь кинопремьер, забег в честь Дня флага, экспо-маркет «Керамистан», шоу в Цирке, концерты группы Benom и DJ Piligrim, балет «Золушка» Прокофьева, выставки и другие мероприятия предстоящих выходных.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/27/28-29-november",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/05a16a1b9afabcff473eb70495163b81_m.webp",
-      "category": "city",
-      "published": 1795777775000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:27:weather",
-      "title": "В столице ожидается похолодание до +14°",
-      "description": "Прогноз погоды в Ташкенте на выходные 28 и 29 ноября.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/27/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/df119752d83617e3bcce01351e2f6c8b_m.webp",
-      "category": "city",
-      "published": 1795776214000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:26:visit-malaysia",
-      "title": "В Ташкенте пройдет неделя культуры Малайзии",
-      "description": "С 27 по 29 ноября в Tashkent City Mall пройдёт Malaysia Cultural Week 2026 с национальными танцами, модными показами, выставкой традиционных ремёсел и кулинарными мастер-классами. Вход свободный.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/26/visit-malaysia",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/b014b8ee06da2cf89c229daf0c4c7d4b_m.webp",
-      "category": "city",
-      "published": 1795694400000,
-      "venue": {
-        "name": "Tashkent City",
-        "coords": [
-          41.3165,
-          69.2484
-        ]
-      }
-    },
-    {
-      "id": "ru:gorod:2026:11:26:wunder-digital",
-      "title": "Wunder Digital Uzbekistan получило награду Top Performing Agency на GALA 2026",
-      "description": "Инновационный digital-хаб Wunder Digital Uzbekistan отметили на Global Agency Leadership Awards в Кейптауне. Церемония награждения состоялась 19 ноября в рамках международной встречи руководителей рекламного бизнеса.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/26/wunder-digital",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/febdebc2ff682d9ad61a7610aff25f86_m.webp",
-      "category": "city",
-      "published": 1795687200000,
       "venue": null
     },
     {
@@ -305,16 +309,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/10/02ff56bc33b70353399b08ed9a49ff87_m.webp",
       "category": "concert",
       "published": 1792059854000,
-      "venue": null
-    },
-    {
-      "id": "ru:concerts:2026:10:07:a-studio",
-      "title": "Концерт A’Studio в Ташкенте перенесли",
-      "description": "Концерт A’Studio, запланированный на 24 октября 2026 года, перенесли по техническим причинам.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/10/07/a-studio",
-      "image": "https://www.afisha.uz/uploads/media/2026/10/d7b8feaa95444747e5a07f85e7a6d183_m.webp",
-      "category": "concert",
-      "published": 1791369060000,
       "venue": null
     },
     {
