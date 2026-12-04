@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-04T09:22:41.443Z",
+  "updatedAt": "2026-12-04T20:03:16.950Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:04:the-bani-telmana",
+      "title": "«Неклассические» корпоративы продолжаются в «The Бани Тельмана»",
+      "description": "«The Бани Тельмана» предлагает провести новогодний корпоратив в бане вместо привычного застолья в ресторане. Для компаний доступны отдельные пространства разной вместимости, парение, чай и праздничная программа с Дедом Морозом и Снегурочкой.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/the-bani-telmana",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/705b619f677c71686a241a474e082b54_m.webp",
+      "category": "city",
+      "published": 1796392800000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:04:5-6-december",
+      "title": "Куда пойти на выходных в Ташкенте, 5 и 6 декабря",
+      "description": "Пять кинопремьер, спектакли, предновогодняя выставка-ярмарка кукол, Дадо, Мальбэк и Сюзанна, Юля Волкова на Tehnikum Bloggers Awards 2026 и другие мероприятия предстоящих выходных.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/5-6-december",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/cfc40579a76da692233aea9452321a08_m.webp",
+      "category": "city",
+      "published": 1796381520000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:04:weather",
+      "title": "Снег, туман и до +4° ожидаются в столице",
+      "description": "Прогноз погоды в Ташкенте на выходные 5 и 6 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/302fe8655fa30c7adadf5085dfdc7863_m.webp",
+      "category": "city",
+      "published": 1796379814000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:04:snow",
       "title": "В Ташкенте пошел первый зимний снег. Фото",
@@ -124,7 +154,7 @@
       "title": "Концерты декабря 2026, которые стоит посетить в Ташкенте",
       "description": "Среди декабрьской суеты хочется немного отвлечься, найти время для себя и сходить на концерт. Тем более, что поводов хватает.",
       "url": "https://www.afisha.uz/ru/concerts/2026/11/30/conserts",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/e6f37d02af485d8fb9eb5109fb314df1_m.webp",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/60edf0c6a554d00dc4de660c90853eb9_m.webp",
       "category": "concert",
       "published": 1796041560000,
       "venue": null
@@ -153,36 +183,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/11/50dea70d9f3650dcfb71de62a41c0e18_m.webp",
       "category": "concert",
       "published": 1796037759000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:30:krispy-kreme",
-      "title": "«Сладкие чудеса»: первая лимитированная коллекция Krispy Kreme в Узбекистане",
-      "description": "Krispy Kreme представил новогоднюю коллекцию «Сладкие чудеса» с пятью видами пончиков в праздничном оформлении и специальными коробками, на которых можно оставить теплые пожелания близким.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/30/krispy-kreme",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/02fef3a46c3e8e84b36cd33f31b10903_m.webp",
-      "category": "city",
-      "published": 1796032800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:30:uzairports",
-      "title": "От багажной ленты до Duty Free — гид по аэропорту Ташкента",
-      "description": "Гид по аэропорту Ташкента имени Ислама Каримова, от паспортного контроля и получения багажа до кофе перед посадкой. В материале – порядок декларирования телефона и места, где можно перекусить и купить сувениры перед вылетом.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/30/uzairports",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/cce32420614405ae27d2cbe812aa81ae_m.webp",
-      "category": "city",
-      "published": 1796017121000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:30:weather",
-      "title": "Декабрь в столице начнется с +17°, а к концу недели похолодает до 0°",
-      "description": "Прогноз погоды в Ташкенте на рабочую неделю с 30 ноября по 4 декабря.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/30/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/4173ed4513b15519d7975fff4d3014ab_m.webp",
-      "category": "city",
-      "published": 1796012884000,
       "venue": null
     },
     {
