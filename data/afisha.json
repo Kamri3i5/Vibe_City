@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-03T14:06:16.659Z",
+  "updatedAt": "2026-12-04T09:22:41.443Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:04:snow",
+      "title": "В Ташкенте пошел первый зимний снег. Фото",
+      "description": "Наш фотограф прогулялся по утреннему приснеженному Ташкенту и сделал фотографии.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/snow",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/52f57db3f4cc0a3543f765f4d9916267_m.webp",
+      "category": "city",
+      "published": 1796367879000,
+      "venue": null
+    },
     {
       "id": "ru:concerts:2026:12:03:richter-trio-rescheduled",
       "title": "Концерт Richter Trio перенесен",
@@ -173,16 +183,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/11/4173ed4513b15519d7975fff4d3014ab_m.webp",
       "category": "city",
       "published": 1796012884000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:28:neon-alisa",
-      "title": "От заказа до прибыли: как NEON Alisa помогает ресторанам Узбекистана",
-      "description": "Официант принимает заказ, повар начинает готовить, кассир выписывает счет – и это лишь малая часть того, что происходит в ресторане каждый вечер. О том, как программа для автоматизации NEON Alisa помогает наладить эти процессы – в статье.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/28/neon-alisa",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/f584af08f091d859e18258585e9e76cf_m.webp",
-      "category": "city",
-      "published": 1795867200000,
       "venue": null
     },
     {
