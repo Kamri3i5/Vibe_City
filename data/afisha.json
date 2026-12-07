@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-07T05:07:56.228Z",
+  "updatedAt": "2026-12-07T17:51:19.626Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:concerts:2026:12:07:cancellation",
+      "title": "SPRLD Concert отменил концерт Гурама Амаряна «БАЗАР» в Ташкенте",
+      "description": "Организаторы стендап-концерта Гурама Амаряна «БАЗАР», который должен был состояться 14 декабря в Ташкенте, объявили об отмене мероприятия.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/07/cancellation",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/efa1b312dc1d690c77943ff031b8ee0d_m.webp",
+      "category": "concert",
+      "published": 1796628120000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:07:weather",
       "title": "От -1° до +12° и дожди ожидаются в столице",
@@ -293,16 +303,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/10/440638a028047e8ec49a4e0b2811b933_m.webp",
       "category": "concert",
       "published": 1792401480000,
-      "venue": null
-    },
-    {
-      "id": "ru:concerts:2026:10:15:sublimation-fest",
-      "title": "«Плачу на техно»: как прошел Sublimation Festival 2026 в Ташкенте",
-      "description": "Редакция «Афиши» посетила мероприятие, чтобы узнать, что для ташкентцев значит рейв-культура, зачем люди приходят на такие вечеринки и что они чувствуют, когда музыка становится громче всего остального.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/10/15/sublimation-fest",
-      "image": "https://www.afisha.uz/uploads/media/2026/10/02ff56bc33b70353399b08ed9a49ff87_m.webp",
-      "category": "concert",
-      "published": 1792059854000,
       "venue": null
     },
     {
