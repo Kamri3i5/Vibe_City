@@ -1,8 +1,44 @@
 {
-  "updatedAt": "2026-12-09T03:01:19.505Z",
+  "updatedAt": "2026-12-09T19:39:11.745Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:concerts:2026:12:09:commus",
+      "title": "Союз композиторов и бастакоров Узбекистана проведет гала-концерт Compositions",
+      "description": "11 декабря в Ташкенте состоится гала-концерт Compositions, организованный Союзом композиторов и бастакоров Узбекистана. Проект объединит известных отечественных композиторов, молодых авторов, национальных и зарубежных исполнителей.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/09/commus",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/6990855f5cf63459feedde82246b71a5_m.webp",
+      "category": "concert",
+      "published": 1796821200000,
+      "venue": null
+    },
+    {
+      "id": "ru:concerts:2026:12:09:macan",
+      "title": "Концерт MACAN в Ташкенте перенесли",
+      "description": "Причиной переноса стало проведение государственных мероприятий в марте на площадке Humo Arena.",
+      "url": "https://www.afisha.uz/ru/concerts/2026/12/09/macan",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/b26c91650aee694ba5523bcd61753649_m.webp",
+      "category": "concert",
+      "published": 1796820360000,
+      "venue": {
+        "name": "Humo Arena",
+        "coords": [
+          41.308,
+          69.2519
+        ]
+      }
+    },
+    {
+      "id": "ru:exhibitions:2026:12:09:uzbekistan-in-venetian-biennale-2027",
+      "title": "Узбекистан привезет Заамин на Венецианскую биеннале 2027 года",
+      "description": "Воссоздать атмосферу горного Заамина в Венеции предстоит архитектору, вошедшей в список 100 самых влиятельных людей мира по версии TIME.",
+      "url": "https://www.afisha.uz/ru/exhibitions/2026/12/09/uzbekistan-in-venetian-biennale-2027",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/1ff90ffb06298abdf6fea2810657f2a8_m.webp",
+      "category": "exhibition",
+      "published": 1796816100000,
+      "venue": null
+    },
     {
       "id": "ru:concerts:2026:12:07:cancellation",
       "title": "SPRLD Concert отменил концерт Гурама Амаряна «БАЗАР» в Ташкенте",
@@ -266,16 +302,6 @@
       "venue": null
     },
     {
-      "id": "ru:concerts:2026:11:02:richter-trio",
-      "title": "Концерт Richter Trio в Ташкенте перенесли на март 2027",
-      "description": "Выступление ансамбля Кирилла Рихтера Richter Trio перенесли на 12 марта 2027 года.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/11/02/richter-trio",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/7f569886bd8c2cf719cf4ceb878fda5a_m.webp",
-      "category": "concert",
-      "published": 1793606400000,
-      "venue": null
-    },
-    {
       "id": "ru:exhibitions:2026:10:26:motorfest-2026",
       "title": "MOTORFEST 2026: три дня автомобильного драйва. Фото",
       "description": "Фестиваль стал местом встречи автомобильных энтузиастов, которые с увлечением рассказывали о своих проектах и делились любовью к машинам.",
@@ -293,16 +319,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/10/4c51716119e3829709af1e6b59bcafe7_m.webp",
       "category": "exhibition",
       "published": 1792562580000,
-      "venue": null
-    },
-    {
-      "id": "ru:concerts:2026:10:19:scally-milano",
-      "title": "Концерт Scally Milano отменен",
-      "description": "Концерт Scally Milano , который должен был состояться 22 октября в стендап-клубе SAHNA, отменен.",
-      "url": "https://www.afisha.uz/ru/concerts/2026/10/19/scally-milano",
-      "image": "https://www.afisha.uz/uploads/media/2026/10/440638a028047e8ec49a4e0b2811b933_m.webp",
-      "category": "concert",
-      "published": 1792401480000,
       "venue": null
     },
     {
@@ -363,16 +379,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/08/8eedc0adb5b7a1e81993e44fb6d6ea50_m.webp",
       "category": "exhibition",
       "published": 1787626800000,
-      "venue": null
-    },
-    {
-      "id": "ru:exhibitions:2026:08:24:cca-program",
-      "title": "Центр современного искусства - CCA Tashkent - откроется 6 сентября. Программа",
-      "description": "6 сентября в Ташкенте пройдет публичное открытие Центра современного искусства (CCA Tashkent.) В бывшей дизельной электростанции 1912 года в течение всего дня будут проходить экскурсии, встречи с художниками, кинопоказы, детские занятия, перформансы, поэтические чтения и музыкальные выступления.",
-      "url": "https://www.afisha.uz/ru/exhibitions/2026/08/24/cca-program",
-      "image": "https://www.afisha.uz/uploads/media/2026/08/f76a7c249503a815f574429b4cdb3595_m.webp",
-      "category": "exhibition",
-      "published": 1787567580000,
       "venue": null
     },
     {
