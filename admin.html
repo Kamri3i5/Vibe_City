@@ -37,6 +37,22 @@
             <button type="submit" class="btn btn--primary btn--block" id="pin-submit">Войти</button>
             <a class="lock__back" href="index.html">← Вернуться на карту</a>
         </form>
+
+        <!-- Shown instead of the PIN form when config.js points at Supabase -->
+        <form id="login-form" class="lock__card" novalidate hidden>
+            <div class="lock__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div>
+            <h1 class="lock__title">VibeCity Admin</h1>
+            <p class="lock__subtitle">Войдите аккаунтом администратора</p>
+            <label class="visually-hidden" for="login-email">Почта</label>
+            <input type="email" id="login-email" class="lock__input lock__input--text" autocomplete="username"
+                placeholder="Почта" required aria-describedby="login-error">
+            <label class="visually-hidden" for="login-password">Пароль</label>
+            <input type="password" id="login-password" class="lock__input lock__input--text" autocomplete="current-password"
+                placeholder="Пароль" required aria-describedby="login-error">
+            <p id="login-error" class="field-error" role="alert"></p>
+            <button type="submit" class="btn btn--primary btn--block" id="login-submit">Войти</button>
+            <a class="lock__back" href="index.html">← Вернуться на карту</a>
+        </form>
     </main>
 
     <!-- Admin -->
@@ -314,6 +330,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <script src="shared.js"></script>
+    <script src="config.js"></script>
+    <script src="backend.js"></script>
     <script src="admin.js"></script>
 </body>
 </html>

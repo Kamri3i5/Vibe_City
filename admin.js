@@ -1,12 +1,17 @@
 /* ============================================================
    VibeCity — admin panel
-   Data lives in this browser's localStorage (shared with the map via shared.js).
-   PINs only gate the UI on this device; they are not a security boundary.
+   Two modes:
+   - Supabase configured (config.js): real accounts; what an admin may do
+     is enforced by the database rules in supabase/schema.sql.
+   - Not configured: data lives in this browser's localStorage and the PINs
+     only gate the UI on this device (not a security boundary).
    ============================================================ */
 (() => {
     'use strict';
 
     const VC = window.VC;
+    const Backend = window.VC_BACKEND || null;
+    const LIVE = !!(Backend && Backend.configured);
     const $ = sel => document.querySelector(sel);
 
     // Access levels: owner — everything; editor — add/edit places and launch events.
@@ -27,11 +32,22 @@
         out_of_bounds: 'Точка за пределами Ташкента',
         invalid_url: 'Нужна ссылка http(s)://'
     };
+    const BACKEND_TEXT = {
+        forbidden: 'Нет прав на это действие',
+        offline: 'Нет связи с сервером',
+        duplicate: 'Место с таким названием уже есть',
+        unknown: 'Не получилось, попробуйте ещё раз'
+    };
+    const backendError = err => {
+        console.warn('[VibeCity admin]', err);
+        return BACKEND_TEXT[Backend.errorText(err)] || BACKEND_TEXT.unknown;
+    };
 
     let role = null;
     let places = [];
     let events = [];
     let editingName = null;
+    let editingId = null;
     let parseMatches = [];
     let parseText = '';
 
@@ -74,15 +90,32 @@
         return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
 
-    // Always start a mutation from the freshest stored data, so votes cast on the
-    // map in another tab are never overwritten by a stale copy held here.
-    function reload() {
+    // Always start a mutation from the freshest data, so votes cast on the
+    // map meanwhile are never overwritten by a stale copy held here.
+    async function reload() {
+        if (LIVE) {
+            const data = await Backend.loadPlaces();
+            places = data.places;
+            events = data.events;
+            return;
+        }
         places = VC.Store.loadPlaces();
         events = VC.Store.loadEvents();
     }
 
+    // Refresh from the server without throwing (used by timers and realtime)
+    async function refreshQuietly() {
+        try {
+            await reload();
+            renderAll();
+        } catch (err) {
+            console.warn('[VibeCity admin] refresh', err);
+        }
+    }
+
     function commitPlaces(mutator) {
-        reload();
+        places = VC.Store.loadPlaces();
+        events = VC.Store.loadEvents();
         const result = mutator(places);
         VC.Store.savePlaces(places);
         renderAll();
@@ -90,7 +123,8 @@
     }
 
     function commitEvents(mutator) {
-        reload();
+        places = VC.Store.loadPlaces();
+        events = VC.Store.loadEvents();
         const result = mutator(events);
         VC.Store.saveEvents(events);
         renderAll();
@@ -135,7 +169,54 @@
 
     // ---------- auth ----------
 
+    async function initAccountAuth() {
+        $('#pin-form').hidden = true;
+        const form = $('#login-form');
+        const error = $('#login-error');
+        form.hidden = false;
+
+        const tryEnter = async () => {
+            const found = await Backend.adminRole();
+            if (found === 'owner' || found === 'editor') { enter(found); return true; }
+            await Backend.signOut();
+            error.textContent = 'У этого аккаунта нет прав администратора';
+            return false;
+        };
+
+        try {
+            if (await Backend.connect({ anonymous: false, storageKey: 'vibecity_admin_auth' })) {
+                if (await tryEnter()) return;
+            }
+        } catch (err) {
+            error.textContent = backendError(err);
+        }
+
+        form.addEventListener('input', () => { error.textContent = ''; });
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const email = $('#login-email').value.trim();
+            const password = $('#login-password').value;
+            if (!email || !password) { error.textContent = 'Введите почту и пароль'; return; }
+            const btn = $('#login-submit');
+            btn.disabled = true;
+            try {
+                if (!Backend.client) await Backend.connect({ anonymous: false, storageKey: 'vibecity_admin_auth' });
+                await Backend.signInWithPassword(email, password);
+                $('#login-password').value = '';
+                await tryEnter();
+            } catch (err) {
+                error.textContent = Backend.errorText(err) === 'bad_credentials'
+                    ? 'Неверная почта или пароль'
+                    : backendError(err);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        $('#login-email').focus();
+    }
+
     function initAuth() {
+        if (LIVE) { initAccountAuth(); return; }
         const saved = sessionStorage.getItem(SESSION_KEY);
         if (saved === 'owner' || saved === 'editor') {
             enter(saved);
@@ -350,6 +431,17 @@
         if (!isOwner()) { toast('Удаление доступно только владельцу', 'lock'); return; }
         const ok = await Confirm.ask(`Удалить «${name}»?`, 'Место исчезнет с карты вместе с голосами. Действие нельзя отменить.');
         if (!ok) return;
+        if (LIVE) {
+            const target = places.find(p => p.name === name);
+            try {
+                const done = target && await Backend.deletePlace(target.id);
+                toast(done ? `«${name}» удалено` : 'Место уже удалено или нет прав', done ? 'trash-2' : 'info');
+            } catch (err) {
+                toast(backendError(err), 'triangle-alert');
+            }
+            await refreshQuietly();
+            return;
+        }
         const removed = commitPlaces(list => {
             const i = list.findIndex(p => p.name === name);
             return i >= 0 ? list.splice(i, 1)[0] : null;
@@ -376,6 +468,7 @@
 
     function resetForm() {
         editingName = null;
+        editingId = null;
         $('#place-form').reset();
         ['f-name', 'f-category', 'f-lat', 'f-lng', 'f-image'].forEach(clearFieldError);
         $('#form-title').textContent = 'Новое место';
@@ -384,12 +477,13 @@
         syncPickerFromInputs(true);
     }
 
-    function startEdit(name) {
-        reload();
+    async function startEdit(name) {
+        try { await reload(); } catch (err) { toast(backendError(err), 'triangle-alert'); return; }
         const p = places.find(x => x.name === name);
         if (!p) { toast('Место не найдено — возможно, его удалили', 'info'); renderAll(); return; }
         resetForm();
         editingName = p.name;
+        editingId = p.id || null;
         $('#f-name').value = p.name;
         $('#f-category').value = VC.CATEGORIES[p.category] ? p.category : '';
         $('#f-lat').value = p.coords[0];
@@ -402,9 +496,10 @@
         switchTab('place-form');
     }
 
-    function onPlaceSubmit(e) {
+    async function onPlaceSubmit(e) {
         e.preventDefault();
-        reload();
+        const submit = e.submitter || $('#place-form [type="submit"]');
+        try { await reload(); } catch (err) { toast(backendError(err), 'triangle-alert'); return; }
         const input = {
             name: $('#f-name').value,
             category: $('#f-category').value,
@@ -418,6 +513,30 @@
         if (errors) {
             const first = ['name', 'category', 'lat', 'lng', 'image'].find(f => errors[f]);
             $(`#f-${first}`).focus();
+            return;
+        }
+
+        if (LIVE) {
+            if (submit) submit.disabled = true;
+            try {
+                if (editingId) {
+                    const ok = await Backend.updatePlace(editingId, place);
+                    if (!ok) { toast('Место удалили, пока вы его редактировали', 'info'); await refreshQuietly(); return; }
+                    toast(`«${place.name}» сохранено`, 'check');
+                } else {
+                    await Backend.addPlace(place);
+                    toast(`«${place.name}» добавлено`, 'check');
+                }
+            } catch (err) {
+                if (Backend.errorText(err) === 'duplicate') { setFieldError('f-name', 'duplicate'); $('#f-name').focus(); }
+                else toast(backendError(err), 'triangle-alert');
+                return;
+            } finally {
+                if (submit) submit.disabled = false;
+            }
+            await refreshQuietly();
+            resetForm();
+            switchTab('places');
             return;
         }
 
@@ -460,7 +579,7 @@
             return;
         }
         list.innerHTML = [...events].sort((a, b) => (a.expiresAt || Infinity) - (b.expiresAt || Infinity)).map(ev => `
-            <li class="list__row" data-created="${ev.createdAt || 0}" data-name="${esc(ev.name)}">
+            <li class="list__row" data-created="${ev.createdAt || 0}" data-name="${esc(ev.name)}" data-id="${esc(ev.id || '')}">
                 <span class="list__icon list__icon--purple">${icon('sparkles')}</span>
                 <span class="list__body">
                     <strong>${esc(ev.name)}</strong>
@@ -479,6 +598,16 @@
         const name = row.dataset.name;
         const ok = await Confirm.ask(`Удалить ивент «${name}»?`, 'Он сразу пропадёт с карты.');
         if (!ok) return;
+        if (LIVE) {
+            try {
+                const done = await Backend.deletePlace(row.dataset.id);
+                toast(done ? 'Ивент удалён' : 'Ивент уже удалён или нет прав', done ? 'trash-2' : 'info');
+            } catch (err) {
+                toast(backendError(err), 'triangle-alert');
+            }
+            await refreshQuietly();
+            return;
+        }
         commitEvents(list => {
             const i = list.findIndex(ev => ev.name === name && (Number(ev.createdAt) || 0) === created);
             if (i >= 0) list.splice(i, 1);
@@ -486,25 +615,35 @@
         toast('Ивент удалён', 'trash-2');
     }
 
-    function onEventSubmit(e) {
+    async function onEventSubmit(e) {
         e.preventDefault();
-        reload();
+        try { await reload(); } catch (err) { toast(backendError(err), 'triangle-alert'); return; }
         const place = places.find(p => p.name === $('#ev-place').value);
         const title = $('#ev-title').value.trim();
         setFieldError('ev-place', place ? null : 'required');
         setFieldError('ev-title', title ? null : 'required');
         if (!place || !title) { (place ? $('#ev-title') : $('#ev-place')).focus(); return; }
         const ev = VC.createEvent({ place, title, description: $('#ev-desc').value, hours: $('#ev-hours').value });
-        commitEvents(list => list.push(ev));
+        if (LIVE) {
+            try {
+                await Backend.addEvent(ev, place.id);
+            } catch (err) {
+                toast(backendError(err), 'triangle-alert');
+                return;
+            }
+            await refreshQuietly();
+        } else {
+            commitEvents(list => list.push(ev));
+        }
         $('#event-form').reset();
         toast(`Ивент «${title}» запущен`, 'sparkles');
     }
 
     // ---------- Telegram parser ----------
 
-    function onParseSubmit(e) {
+    async function onParseSubmit(e) {
         e.preventDefault();
-        reload();
+        try { await reload(); } catch (err) { toast(backendError(err), 'triangle-alert'); return; }
         parseText = $('#tg-text').value.trim();
         setFieldError('tg-text', parseText ? null : 'required');
         if (!parseText) return;
@@ -528,13 +667,25 @@
             </li>`).join('');
     }
 
-    function onParseClick(e) {
+    async function onParseClick(e) {
         const btn = e.target.closest('[data-match]');
         if (!btn) return;
         const place = parseMatches[Number(btn.dataset.match)];
         if (!place) return;
         const ev = VC.createEvent({ place, title: VC.extractEventTitle(parseText) || place.name, description: parseText });
-        commitEvents(list => list.push(ev));
+        if (LIVE) {
+            btn.disabled = true;
+            try {
+                await Backend.addEvent(ev, place.id);
+            } catch (err) {
+                btn.disabled = false;
+                toast(backendError(err), 'triangle-alert');
+                return;
+            }
+            await refreshQuietly();
+        } else {
+            commitEvents(list => list.push(ev));
+        }
         btn.disabled = true;
         btn.textContent = 'Создан';
         toast(`Ивент для «${place.name}» создан`, 'sparkles');
@@ -547,7 +698,7 @@
         const ok = await Confirm.ask('Сбросить все данные?', 'Места, голоса и ивенты на этом устройстве вернутся к исходным. Действие нельзя отменить.', 'Сбросить');
         if (!ok) return;
         VC.Store.resetPlaces();
-        reload();
+        await reload();
         renderAll();
         fitOverview();
         toast('Данные сброшены', 'rotate-ccw');
@@ -567,9 +718,11 @@
         fillEventPlaces();
     }
 
-    function initAdmin() {
-        reload();
+    async function initAdmin() {
+        try { await reload(); } catch (err) { toast(backendError(err), 'triangle-alert'); }
         fillCategorySelect();
+        // Resetting is a "this device" demo feature; the shared database is never wiped from here
+        if (LIVE) $('#reset-data-btn').hidden = true;
 
         document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.addEventListener('click', () => {
             if (b.dataset.tab === 'place-form' && editingName) resetForm();
@@ -577,8 +730,9 @@
         }));
         document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => { resetForm(); switchTab(b.dataset.goto); }));
 
-        $('#logout-btn').addEventListener('click', () => {
+        $('#logout-btn').addEventListener('click', async () => {
             sessionStorage.removeItem(SESSION_KEY);
+            if (LIVE) { try { await Backend.signOut(); } catch { /* reload anyway */ } }
             location.reload();
         });
         $('#reset-data-btn').addEventListener('click', resetData);
@@ -602,9 +756,17 @@
         renderAll();
         requestAnimationFrame(() => { maps.overview.invalidateSize(); fitOverview(); });
 
-        // Keep in sync with the map app (votes, new events) in other tabs.
+        // Keep in sync with the map: database changes live, or other tabs locally.
+        if (LIVE) {
+            let timer;
+            Backend.subscribe(table => {
+                if (table === 'messages') return;
+                clearTimeout(timer);
+                timer = setTimeout(refreshQuietly, 500);
+            });
+        }
         window.addEventListener('storage', e => {
-            if (e.key === VC.KEYS.places || e.key === VC.KEYS.events || e.key === null) { reload(); renderAll(); }
+            if (!LIVE && (e.key === VC.KEYS.places || e.key === VC.KEYS.events || e.key === null)) { reload(); renderAll(); }
             if (e.key === VC.KEYS.theme && (e.newValue === 'light' || e.newValue === 'dark')) {
                 VC.applyThemeAttr(e.newValue);
                 setMapsTheme(e.newValue);
@@ -613,6 +775,7 @@
 
         // Expire events while the panel stays open.
         setInterval(() => {
+            if (LIVE) { refreshQuietly(); return; }
             const before = events.length;
             events = VC.Store.loadEvents();
             if (events.length !== before) renderAll();

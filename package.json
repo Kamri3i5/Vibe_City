@@ -1,6 +1,6 @@
 {
   "name": "vibecity",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "VibeCity — live map of Tashkent places and events (static site, no build step)",
   "license": "MIT",
@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check script.js && node --check admin.js && node --check shared.js && node --check metro-data.js && node --check scripts/fetch-afisha.mjs",
-    "fetch-afisha": "node scripts/fetch-afisha.mjs"
+    "check": "node --check script.js && node --check admin.js && node --check shared.js && node --check backend.js && node --check config.js && node --check metro-data.js && node --check scripts/fetch-afisha.mjs && node --check scripts/build-supabase-sql.mjs",
+    "fetch-afisha": "node scripts/fetch-afisha.mjs",
+    "build:sql": "node scripts/build-supabase-sql.mjs"
   }
 }

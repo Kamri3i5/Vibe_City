@@ -61,6 +61,8 @@
             upload_avatar: 'Своё фото', avatar_error: 'Не удалось загрузить фото', avatar_n: 'Аватар {n}',
             chat_title: 'Чат места', chat_placeholder: 'Что тут происходит?', chat_empty: 'Тут пока тихо — напиши первым',
             chat_slow: 'Не так быстро', chat_note: 'Демо-чат: сообщения хранятся только на этом устройстве', chat_send: 'Отправить',
+            chat_note_live: 'Сообщения видят все, кто открыл это место', chat_failed: 'Сообщение не отправлено', vote_failed: 'Голос не сохранился, попробуйте ещё раз',
+            live_offline: 'Нет связи с сервером — показываю данные с этого устройства', feed_someone: 'Кто-то', no_rights: 'Нет прав на это действие', action_failed: 'Не получилось, попробуйте ещё раз',
             place_not_found: 'Место из ссылки не найдено', local_event: 'Событие',
             a_map: 'Карта Ташкента', a_theme: 'Сменить тему', a_locate: 'Моя геопозиция', a_profile: 'Профиль', a_close: 'Закрыть',
             a_toggle_panel: 'Свернуть или развернуть панель', a_right_panel: 'Места и события', a_nav: 'Навигация'
@@ -111,6 +113,8 @@
             upload_avatar: 'Your photo', avatar_error: "Couldn't load the photo", avatar_n: 'Avatar {n}',
             chat_title: 'Place Chat', chat_placeholder: "What's happening here?", chat_empty: 'Quiet here — be the first to write',
             chat_slow: 'Not so fast', chat_note: 'Demo chat: messages are stored on this device only', chat_send: 'Send',
+            chat_note_live: 'Everyone who opens this place sees these messages', chat_failed: 'Message not sent', vote_failed: "Your vote wasn't saved, try again",
+            live_offline: "Can't reach the server — showing data from this device", feed_someone: 'Someone', no_rights: "You can't do that", action_failed: 'Something went wrong, try again',
             place_not_found: "The shared place wasn't found", local_event: 'Event',
             a_map: 'Map of Tashkent', a_theme: 'Toggle appearance', a_locate: 'My location', a_profile: 'Profile', a_close: 'Close',
             a_toggle_panel: 'Collapse or expand panel', a_right_panel: 'Places and events', a_nav: 'Navigation'
@@ -161,6 +165,8 @@
             upload_avatar: 'Oʻz rasmingiz', avatar_error: 'Rasm yuklanmadi', avatar_n: 'Avatar {n}',
             chat_title: 'Joy chati', chat_placeholder: 'Bu yerda nima boʻlyapti?', chat_empty: 'Hozircha jim — birinchi boʻlib yozing',
             chat_slow: 'Shoshilmang', chat_note: 'Demo-chat: xabarlar faqat shu qurilmada saqlanadi', chat_send: 'Yuborish',
+            chat_note_live: 'Bu joyni ochgan hamma xabarlarni koʻradi', chat_failed: 'Xabar yuborilmadi', vote_failed: 'Ovoz saqlanmadi, qayta urinib koʻring',
+            live_offline: 'Server bilan aloqa yoʻq — shu qurilmadagi maʼlumotlar koʻrsatilmoqda', feed_someone: 'Kimdir', no_rights: 'Bunga ruxsat yoʻq', action_failed: 'Boʻlmadi, qayta urinib koʻring',
             place_not_found: 'Havoladagi joy topilmadi', local_event: 'Tadbir',
             a_map: 'Toshkent xaritasi', a_theme: 'Mavzuni almashtirish', a_locate: 'Mening joylashuvim', a_profile: 'Profil', a_close: 'Yopish',
             a_toggle_panel: 'Panelni yigʻish yoki ochish', a_right_panel: 'Joylar va tadbirlar', a_nav: 'Navigatsiya'
@@ -284,12 +290,28 @@
         userLocation: null
     };
 
+    // Shared database (Supabase) when config.js is filled, else this browser only
+    const Backend = window.VC_BACKEND || null;
+    const liveMode = { on: false, queue: Promise.resolve() };
+    // Identity changes and profile saves must not overtake each other
+    const enqueue = task => (liveMode.queue = liveMode.queue.then(task).catch(err => { console.warn('[VibeCity] backend', err); throw err; }));
+
     const persist = {
-        places: () => VC.Store.savePlaces(state.places),
-        events: () => VC.Store.saveEvents(state.events),
-        feed: () => VC.writeJSON(KEYS.feed, state.feed.slice(0, 50)),
-        myVotes: () => VC.writeJSON(KEYS.myVotes, state.myVotes),
-        user: () => state.user ? VC.writeJSON(KEYS.user, state.user) : VC.removeKey(KEYS.user)
+        places: () => { if (!liveMode.on) VC.Store.savePlaces(state.places); },
+        events: () => { if (!liveMode.on) VC.Store.saveEvents(state.events); },
+        feed: () => VC.writeJSON(KEYS.feed, state.feed.filter(f => !liveMode.on || f.type === 'event').slice(0, 50)),
+        myVotes: () => { if (!liveMode.on) VC.writeJSON(KEYS.myVotes, state.myVotes); },
+        user: () => {
+            if (state.user) VC.writeJSON(KEYS.user, state.user); else VC.removeKey(KEYS.user);
+            if (!liveMode.on) return;
+            if (state.user) {
+                const { name, avatar } = state.user;
+                enqueue(() => Backend.saveProfile({ name, avatar })).catch(() => {});
+            } else {
+                // Logging out: this browser gets a new anonymous identity; old votes stay counted
+                enqueue(() => Backend.resetIdentity()).catch(() => {});
+            }
+        }
     };
 
     const allPlaces = () => [...state.places, ...state.events];
@@ -905,7 +927,7 @@
                         placeholder="${escapeHtml(t('chat_placeholder'))}" aria-label="${escapeHtml(t('chat_placeholder'))}">
                     <button type="submit" class="chat__send" aria-label="${escapeHtml(t('chat_send'))}">${icon('arrow-up')}</button>
                 </form>
-                <p class="hint">${escapeHtml(t('chat_note'))}</p>
+                <p class="hint">${escapeHtml(t(liveMode.on ? 'chat_note_live' : 'chat_note'))}</p>
             </section>`;
 
         const img = $('.place__hero-img', $('#place-content'));
@@ -916,6 +938,7 @@
             img.addEventListener('error', () => img.remove(), { once: true });
         }
         Chat.render(place);
+        if (liveMode.on && Chat.fetchedFor !== place.id) Chat.fetch(place);
     }
 
     // Detail interactions (event delegation — bound once)
@@ -978,6 +1001,13 @@
         if (place.myVibe) state.myVotes.push({ placeId: place.name, vibe, ts: Date.now() });
         persist.myVotes();
         if (place.isEvent) persist.events(); else persist.places();
+        if (liveMode.on) {
+            const vibeNow = place.myVibe;
+            enqueue(() => Backend.vote(place.id, vibeNow)).catch(() => {
+                Toast.show(t('vote_failed'), 'triangle-alert');
+                Live.refresh().catch(() => {});
+            });
+        }
 
         refreshMarker(place, { pop: true });
         setTimeout(() => refreshMarker(place), 700);
@@ -997,19 +1027,44 @@
         MAX_LEN: 200,
         lastSent: 0,
         key: place => KEYS.chatPrefix + place.name,
+        cache: new Map(),
+        fetchedFor: null,
         load(place) {
+            if (liveMode.on) return this.cache.get(place.id) || [];
             const arr = VC.readJSON(this.key(place), []);
             return Array.isArray(arr) ? arr.filter(m => m && typeof m.text === 'string') : [];
+        },
+        async fetch(place) {
+            if (!liveMode.on || !place || !place.id) return;
+            this.fetchedFor = place.id;
+            try {
+                this.cache.set(place.id, await Backend.loadMessages(place.id));
+                if (state.current && state.current.id === place.id) this.render(state.current);
+            } catch (err) {
+                console.warn('[VibeCity] chat', err);
+            }
         },
         send(place, raw) {
             const text = String(raw || '').trim().slice(0, this.MAX_LEN);
             if (!text) return false;
+            if (liveMode.on && !state.user) { Auth.showRegistration(); return false; }
             const now = Date.now();
             if (now - this.lastSent < this.RATE_MS) {
                 Toast.show(t('chat_slow'), 'hourglass');
                 return false;
             }
             this.lastSent = now;
+            if (liveMode.on) {
+                enqueue(() => Backend.sendMessage(place.id, VC.censor(text)))
+                    .then(() => this.fetch(place))
+                    .catch(err => {
+                        const why = Backend.errorText(err);
+                        if (why === 'rate_limited') Toast.show(t('chat_slow'), 'hourglass');
+                        else if (why === 'forbidden') Auth.showRegistration();
+                        else Toast.show(t('chat_failed'), 'triangle-alert');
+                    });
+                return true;
+            }
             const msgs = this.load(place);
             msgs.push({
                 user: state.user ? state.user.name : t('feed_you'),
@@ -1080,7 +1135,7 @@
                     : `<div class="list-row">${inner}</div>`}</li>`;
             }
             const meta = VIBE_META[item.vibe];
-            const who = item.user || t('feed_you');
+            const who = item.user || t(liveMode.on ? 'feed_someone' : 'feed_you');
             return `
                 <li><button class="list-row" type="button" data-place="${escapeHtml(item.place)}">
                     <span class="row-icon row-icon--${meta.key}">${icon(meta.icon)}</span>
@@ -2022,6 +2077,8 @@
 
     // Cross-tab sync (admin panel, another map tab)
     window.addEventListener('storage', e => {
+        if (liveMode.on && (e.key === KEYS.places || e.key === KEYS.events || e.key === KEYS.myVotes
+            || (e.key && e.key.startsWith(KEYS.chatPrefix)))) return;
         if (e.key === KEYS.places || e.key === KEYS.events) {
             const currentName = state.current && state.current.name;
             const currentIsEvent = state.current && state.current.isEvent;
@@ -2056,6 +2113,13 @@
             title: VC.extractEventTitle(text) || found.name,
             description: text
         });
+        if (liveMode.on) {
+            Backend.addEvent(event, found.id)
+                .then(() => Live.refresh())
+                .then(() => Toast.show(t('toast_update'), 'sparkles'))
+                .catch(err => Toast.show(Backend.errorText(err) === 'forbidden' ? t('no_rights') : t('action_failed'), 'triangle-alert'));
+            return event;
+        }
         state.events.push(event);
         persist.events();
         renderAll();
@@ -2078,6 +2142,91 @@
     // Init
     // ============================================================
 
+    const Live = {
+        refreshTimer: null,
+
+        async start() {
+            if (!Backend || !Backend.configured) return false;
+            try {
+                await Backend.connect();
+                liveMode.on = true;
+                await this.refresh();
+                await this.syncProfile();
+                Backend.subscribe((table, payload) => this.onChange(table, payload));
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') this.scheduleRefresh();
+                });
+                return true;
+            } catch (err) {
+                console.warn('[VibeCity] live data unavailable, using this device', err);
+                liveMode.on = false;
+                return false;
+            }
+        },
+
+        async refresh() {
+            const [{ places, events }, myVotes, feed] = await Promise.all([
+                Backend.loadPlaces(), Backend.loadMyVotes(), Backend.loadFeed()
+            ]);
+            const all = [...places, ...events];
+            const mine = new Map(myVotes.map(v => [v.placeId, v]));
+            all.forEach(p => { p.myVibe = mine.has(p.id) ? mine.get(p.id).vibe : null; });
+            const nameById = new Map(all.map(p => [p.id, p.name]));
+
+            state.places = places;
+            state.events = events;
+            state.myVotes = myVotes
+                .map(v => ({ placeId: nameById.get(v.placeId), vibe: v.vibe, ts: v.ts }))
+                .filter(v => v.placeId);
+
+            // Latest vote per place from everyone + local afisha notices
+            const seen = new Set();
+            const votes = feed.filter(i => !seen.has(i.place) && seen.add(i.place));
+            state.feed = [...votes, ...state.feed.filter(f => f.type === 'event')]
+                .sort((a, b) => b.ts - a.ts).slice(0, 30);
+
+            if (state.current) {
+                const fresh = all.find(p => p.id === state.current.id);
+                if (fresh) state.current = fresh; else showDefaultView();
+            }
+            renderAll();
+            if (state.current) renderDetail();
+        },
+
+        scheduleRefresh() {
+            clearTimeout(this.refreshTimer);
+            this.refreshTimer = setTimeout(() => this.refresh().catch(err => console.warn('[VibeCity] refresh', err)), 400);
+        },
+
+        onChange(table, payload) {
+            if (table === 'messages') {
+                const row = payload.new && payload.new.place_id ? payload.new : payload.old || {};
+                if (state.current && (!row.place_id || row.place_id === state.current.id)) Chat.fetch(state.current);
+                return;
+            }
+            this.scheduleRefresh();
+        },
+
+        // The server profile wins; a profile made before the database existed is uploaded once
+        async syncProfile() {
+            const profile = await Backend.loadProfile();
+            if (profile) {
+                state.user = {
+                    ...(state.user || {}),
+                    name: profile.name,
+                    avatar: profile.avatar || DEFAULT_AVATAR,
+                    regDate: Date.parse(profile.created_at) || Date.now(),
+                    notificationsEnabled: !!(state.user && state.user.notificationsEnabled)
+                };
+                VC.writeJSON(KEYS.user, state.user);
+                syncAvatars();
+                if (Dialog.isOpen($('#register-overlay'))) Dialog.close($('#register-overlay'));
+            } else if (state.user) {
+                persist.user();
+            }
+        }
+    };
+
     function openSharedPlace(name) {
         if (!name) return;
         const place = findPlace(name);
@@ -2092,11 +2241,27 @@
         hydrateStaticIcons();
         syncPanelAccessibility();
         syncTabs();
+        const local = { places: state.places, events: state.events, feed: state.feed, myVotes: state.myVotes };
+        if (Backend && Backend.configured) {
+            // Shared data replaces this browser's copy once it arrives
+            state.places = [];
+            state.events = [];
+            state.myVotes = [];
+            state.feed = state.feed.filter(f => f.type === 'event');
+        }
         renderAll();
-        openSharedPlace(sharedPlace);
         Auth.init();
         Weather.load();
         Afisha.load();
+        if (!Backend || !Backend.configured) { openSharedPlace(sharedPlace); return; }
+        Live.start().then(ok => {
+            if (!ok) {
+                Object.assign(state, local);
+                renderAll();
+                Toast.show(t('live_offline'), 'wifi-off');
+            }
+            openSharedPlace(sharedPlace);
+        });
     }
 
     init();
