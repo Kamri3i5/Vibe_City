@@ -9,17 +9,27 @@ on:
 permissions:
   contents: write
 
+# Не запускаем два обновления одновременно — иначе второй push падает.
+concurrency:
+  group: update-afisha
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Test the parser
+        run: npm test
 
       - name: Fetch events from Afisha.uz RSS
+        # Скрипт пишет файл только если список событий изменился.
         run: node scripts/fetch-afisha.mjs
 
       - name: Commit updated data
@@ -27,5 +37,10 @@ jobs:
           git config user.name "vibecity-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/afisha.json
-          git diff --cached --quiet || git commit -m "chore: update afisha events"
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: update afisha events"
+          git pull --rebase
           git push

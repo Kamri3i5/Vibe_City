@@ -1,147 +1,163 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#000000">
     <title>VibeCity — Админ-панель</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('vibecity_theme');
+                if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                document.documentElement.dataset.theme = t;
+            } catch (e) { /* storage blocked */ }
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
-    <!-- PIN Lock Screen -->
-    <div id="lock-screen" class="lock-screen">
-        <div class="lock-card">
-            <div class="lock-icon">🔒</div>
-            <h1>VibeCity Admin</h1>
-            <p>Введите PIN-код команды</p>
-            <div class="pin-input-group">
-                <input type="password" id="pin-input" maxlength="4" placeholder="••••" autocomplete="off">
-            </div>
-            <button id="pin-submit" class="btn-primary">Войти</button>
-        </div>
-    </div>
+    <!-- PIN lock -->
+    <main id="lock-screen" class="lock">
+        <form id="pin-form" class="lock__card" novalidate>
+            <div class="lock__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></div>
+            <h1 class="lock__title">VibeCity Admin</h1>
+            <p class="lock__subtitle">Введите PIN-код команды</p>
+            <label class="visually-hidden" for="pin-input">PIN-код</label>
+            <input type="password" id="pin-input" class="lock__input" inputmode="numeric" pattern="[0-9]*"
+                maxlength="4" autocomplete="off" placeholder="••••" aria-describedby="pin-error">
+            <p id="pin-error" class="field-error" role="alert"></p>
+            <button type="submit" class="btn btn--primary btn--block" id="pin-submit">Войти</button>
+            <a class="lock__back" href="index.html">← Вернуться на карту</a>
+        </form>
+    </main>
 
-    <!-- Admin Dashboard -->
-    <div id="admin-app" class="admin-app" style="display: none;">
+    <!-- Admin -->
+    <div id="admin-app" class="admin" hidden>
 
-        <!-- Sidebar -->
         <aside class="sidebar">
-            <div class="sidebar-logo">
-                <h2>VibeCity</h2>
-                <span class="badge">ADMIN</span>
+            <div class="sidebar__brand">
+                <span class="sidebar__logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </span>
+                <span class="sidebar__name">VibeCity</span>
+                <span class="role-badge" id="role-badge">ADMIN</span>
             </div>
-            <nav class="sidebar-nav">
-                <button class="nav-btn active" data-tab="dashboard">
-                    <i data-lucide="layout-dashboard"></i> Дашборд
+
+            <nav class="sidebar__nav" aria-label="Разделы">
+                <button type="button" class="nav-item is-active" data-tab="dashboard" aria-current="page">
+                    <i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Дашборд</span>
                 </button>
-                <button class="nav-btn" data-tab="places">
-                    <i data-lucide="map-pin"></i> Места
+                <button type="button" class="nav-item" data-tab="places">
+                    <i data-lucide="map-pin" aria-hidden="true"></i><span>Места</span>
                 </button>
-                <button class="nav-btn" data-tab="add-place">
-                    <i data-lucide="plus-circle"></i> Добавить место
+                <button type="button" class="nav-item" data-tab="place-form">
+                    <i data-lucide="circle-plus" aria-hidden="true"></i><span>Добавить</span>
                 </button>
-                <button class="nav-btn" data-tab="events">
-                    <i data-lucide="sparkles"></i> Ивенты
+                <button type="button" class="nav-item" data-tab="events">
+                    <i data-lucide="sparkles" aria-hidden="true"></i><span>Ивенты</span>
                 </button>
-                <button class="nav-btn" data-tab="telegram">
-                    <i data-lucide="send"></i> Телеграм-парсер
+                <button type="button" class="nav-item" data-tab="telegram">
+                    <i data-lucide="send" aria-hidden="true"></i><span>Парсер</span>
                 </button>
             </nav>
-            <div class="sidebar-footer">
-                <button class="nav-btn" id="reset-data-btn">
-                    <i data-lucide="refresh-cw"></i> Сбросить данные
+
+            <div class="sidebar__footer">
+                <button type="button" class="nav-item" id="theme-btn">
+                    <i data-lucide="sun-moon" aria-hidden="true"></i><span>Тема</span>
                 </button>
-                <a href="index.html" class="nav-btn">
-                    <i data-lucide="external-link"></i> Открыть карту
+                <button type="button" class="nav-item owner-only" id="reset-data-btn">
+                    <i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Сбросить данные</span>
+                </button>
+                <a href="index.html" class="nav-item">
+                    <i data-lucide="map" aria-hidden="true"></i><span>Открыть карту</span>
                 </a>
-                <button class="nav-btn logout-btn" id="logout-btn">
-                    <i data-lucide="log-out"></i> Выйти
+                <button type="button" class="nav-item nav-item--danger" id="logout-btn">
+                    <i data-lucide="log-out" aria-hidden="true"></i><span>Выйти</span>
                 </button>
             </div>
         </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
+        <main class="content">
 
-            <!-- TAB: Dashboard -->
-            <section id="tab-dashboard" class="tab-content active">
-                <div class="page-header">
-                    <h1>Дашборд</h1>
-                    <p class="subtitle">Общая статистика VibeCity</p>
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background: rgba(59,130,246,0.15); color: #3b82f6;">
-                            <i data-lucide="map-pin"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-value" id="stat-places">0</span>
-                            <span class="stat-label">Всего мест</span>
-                        </div>
+            <!-- Dashboard -->
+            <section id="tab-dashboard" class="tab" aria-labelledby="h-dashboard">
+                <header class="page-head">
+                    <h1 id="h-dashboard">Дашборд</h1>
+                    <p>Общая картина VibeCity на этом устройстве</p>
+                </header>
+                <div class="kpis">
+                    <div class="kpi">
+                        <span class="kpi__icon kpi__icon--blue"><i data-lucide="map-pin" aria-hidden="true"></i></span>
+                        <span class="kpi__value" id="stat-places">0</span>
+                        <span class="kpi__label">Мест</span>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background: rgba(255,69,0,0.15); color: #ff4500;">
-                            <i data-lucide="flame"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-value" id="stat-fires">0</span>
-                            <span class="stat-label">Всего 🔥</span>
-                        </div>
+                    <div class="kpi">
+                        <span class="kpi__icon kpi__icon--orange"><i data-lucide="flame" aria-hidden="true"></i></span>
+                        <span class="kpi__value" id="stat-fires">0</span>
+                        <span class="kpi__label">Голосов «Огонь»</span>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background: rgba(34,197,94,0.15); color: #22c55e;">
-                            <i data-lucide="trending-up"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-value" id="stat-hottest">—</span>
-                            <span class="stat-label">Самое горячее</span>
-                        </div>
+                    <div class="kpi">
+                        <span class="kpi__icon kpi__icon--green"><i data-lucide="trending-up" aria-hidden="true"></i></span>
+                        <span class="kpi__value kpi__value--text" id="stat-hottest">—</span>
+                        <span class="kpi__label">Самое горячее</span>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background: rgba(168,85,247,0.15); color: #a855f7;">
-                            <i data-lucide="star"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span class="stat-value" id="stat-events">0</span>
-                            <span class="stat-label">Ивентов</span>
-                        </div>
+                    <div class="kpi">
+                        <span class="kpi__icon kpi__icon--purple"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+                        <span class="kpi__value" id="stat-events">0</span>
+                        <span class="kpi__label">Активных ивентов</span>
                     </div>
                 </div>
-
-                <!-- Mini Map Preview -->
-                <div class="card" style="margin-top: 24px;">
-                    <h3>Превью карты</h3>
-                    <div id="admin-map" style="height: 350px; border-radius: 12px; margin-top: 12px;"></div>
+                <div class="card">
+                    <div class="card__head">
+                        <h2 class="card__title">Карта</h2>
+                        <div class="legend">
+                            <span><i class="dot dot--fire"></i>Огонь</span>
+                            <span><i class="dot dot--mid"></i>Норм</span>
+                            <span><i class="dot dot--dead"></i>Глухо</span>
+                            <span><i class="dot dot--event"></i>Ивент</span>
+                        </div>
+                    </div>
+                    <div id="admin-map" class="map map--tall" role="region" aria-label="Карта мест"></div>
                 </div>
             </section>
 
-            <!-- TAB: Places List -->
-            <section id="tab-places" class="tab-content">
-                <div class="page-header">
-                    <h1>Управление местами</h1>
-                    <p class="subtitle">Просмотр, редактирование и удаление</p>
-                </div>
-                <div class="card">
-                    <div class="table-header">
-                        <input type="text" id="table-search" placeholder="Поиск по названию..." class="input">
-                        <button class="btn-primary" onclick="switchTab('add-place')">
-                            <i data-lucide="plus"></i> Добавить
-                        </button>
+            <!-- Places -->
+            <section id="tab-places" class="tab" aria-labelledby="h-places" hidden>
+                <header class="page-head page-head--row">
+                    <div>
+                        <h1 id="h-places">Места</h1>
+                        <p>Просмотр, редактирование и удаление</p>
                     </div>
-                    <div class="table-wrapper">
-                        <table id="places-table">
+                    <button type="button" class="btn btn--primary" data-goto="place-form">
+                        <i data-lucide="plus" aria-hidden="true"></i>Добавить
+                    </button>
+                </header>
+                <div class="card card--flush">
+                    <div class="toolbar">
+                        <div class="search-field">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <input type="search" id="table-search" placeholder="Поиск по названию или категории" aria-label="Поиск мест">
+                        </div>
+                        <span class="toolbar__count" id="table-count"></span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
                             <thead>
                                 <tr>
-                                    <th>#</th>
-                                    <th>Название</th>
-                                    <th>Категория</th>
-                                    <th>🔥</th>
-                                    <th>💀</th>
-                                    <th>Статус</th>
-                                    <th>Действия</th>
+                                    <th scope="col">Название</th>
+                                    <th scope="col">Категория</th>
+                                    <th scope="col" class="num">Огонь</th>
+                                    <th scope="col" class="num">Глухо</th>
+                                    <th scope="col">Статус</th>
+                                    <th scope="col"><span class="visually-hidden">Действия</span></th>
                                 </tr>
                             </thead>
                             <tbody id="places-tbody"></tbody>
@@ -150,167 +166,154 @@
                 </div>
             </section>
 
-            <!-- TAB: Add / Edit Place -->
-            <section id="tab-add-place" class="tab-content">
-                <div class="page-header">
-                    <h1 id="form-title">Добавить место</h1>
-                    <p class="subtitle">Заполните информацию о новом месте</p>
-                </div>
-                <div class="card">
-                    <form id="place-form" class="place-form">
-                        <input type="hidden" id="edit-index" value="-1">
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Название *</label>
-                                <input type="text" id="f-name" class="input" placeholder="Magic City" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Категория *</label>
-                                <select id="f-category" class="input" required>
-                                    <option value="">Выберите...</option>
-                                    <option value="Развлечения">Развлечения</option>
-                                    <option value="Еда">Еда</option>
-                                    <option value="Парк">Парк</option>
-                                    <option value="Культура">Культура</option>
-                                    <option value="Шопинг">Шопинг</option>
-                                </select>
-                            </div>
+            <!-- Add / edit place -->
+            <section id="tab-place-form" class="tab" aria-labelledby="form-title" hidden>
+                <header class="page-head">
+                    <h1 id="form-title">Новое место</h1>
+                    <p id="form-subtitle">Заполните информацию — место сразу появится на карте</p>
+                </header>
+                <form id="place-form" class="card form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="f-name">Название</label>
+                            <input type="text" id="f-name" class="input" maxlength="80" placeholder="Magic City" required aria-describedby="f-name-error">
+                            <p class="field-error" id="f-name-error"></p>
                         </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Широта (lat) *</label>
-                                <input type="number" id="f-lat" class="input" step="any" placeholder="41.3015" required>
-                            </div>
-                            <div class="form-group">
-                                <label>Долгота (lng) *</label>
-                                <input type="number" id="f-lng" class="input" step="any" placeholder="69.2455" required>
-                            </div>
+                        <div class="form-field">
+                            <label for="f-category">Категория</label>
+                            <select id="f-category" class="input" required aria-describedby="f-category-error">
+                                <option value="">Выберите…</option>
+                            </select>
+                            <p class="field-error" id="f-category-error"></p>
                         </div>
-
-                        <p class="form-hint">💡 Нажми на мини-карту ниже, чтобы выбрать координаты</p>
-                        <div id="picker-map" style="height: 250px; border-radius: 12px; margin-bottom: 16px; border: 2px dashed rgba(255,255,255,0.1);"></div>
-
-                        <div class="form-group">
-                            <label>Описание</label>
-                            <textarea id="f-desc" class="input" rows="3" placeholder="Расскажи, что тут интересного..."></textarea>
+                        <div class="form-field">
+                            <label for="f-lat">Широта</label>
+                            <input type="text" id="f-lat" class="input" inputmode="decimal" placeholder="41.3036" required aria-describedby="f-lat-error">
+                            <p class="field-error" id="f-lat-error"></p>
                         </div>
-
-                        <div class="form-group">
-                            <label>Ссылка на фото (URL)</label>
-                            <input type="url" id="f-image" class="input" placeholder="https://...">
+                        <div class="form-field">
+                            <label for="f-lng">Долгота</label>
+                            <input type="text" id="f-lng" class="input" inputmode="decimal" placeholder="69.2450" required aria-describedby="f-lng-error">
+                            <p class="field-error" id="f-lng-error"></p>
                         </div>
+                    </div>
 
-                        <div class="form-actions">
-                            <button type="submit" class="btn-primary btn-lg">
-                                <i data-lucide="save"></i> Сохранить место
-                            </button>
-                            <button type="button" class="btn-secondary btn-lg" onclick="resetForm()">
-                                Отмена
-                            </button>
+                    <p class="hint"><i data-lucide="mouse-pointer-click" aria-hidden="true"></i>Нажмите на карту или перетащите метку, чтобы выбрать точку</p>
+                    <div id="picker-map" class="map map--picker" role="region" aria-label="Выбор координат"></div>
+
+                    <div class="form-field">
+                        <label for="f-desc">Описание</label>
+                        <textarea id="f-desc" class="input" rows="3" maxlength="600" placeholder="Что тут интересного?"></textarea>
+                    </div>
+                    <div class="form-field">
+                        <label for="f-image">Фото (URL)</label>
+                        <input type="url" id="f-image" class="input" placeholder="https://…" aria-describedby="f-image-error">
+                        <p class="field-error" id="f-image-error"></p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn--secondary" id="form-cancel">Отмена</button>
+                        <button type="submit" class="btn btn--primary">
+                            <i data-lucide="check" aria-hidden="true"></i><span id="form-submit-label">Добавить место</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Events -->
+            <section id="tab-events" class="tab" aria-labelledby="h-events" hidden>
+                <header class="page-head">
+                    <h1 id="h-events">Ивенты</h1>
+                    <p>Временные события в местах города — видны на карте до окончания</p>
+                </header>
+                <form id="event-form" class="card form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="ev-place">Место</label>
+                            <select id="ev-place" class="input" required aria-describedby="ev-place-error"></select>
+                            <p class="field-error" id="ev-place-error"></p>
                         </div>
-                    </form>
+                        <div class="form-field">
+                            <label for="ev-hours">Длительность</label>
+                            <select id="ev-hours" class="input">
+                                <option value="4">4 часа</option>
+                                <option value="8">8 часов</option>
+                                <option value="24" selected>Сутки</option>
+                                <option value="72">3 дня</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="ev-title">Название</label>
+                        <input type="text" id="ev-title" class="input" maxlength="120" placeholder="Фестиваль плова в Ташкент Сити" required aria-describedby="ev-title-error">
+                        <p class="field-error" id="ev-title-error"></p>
+                    </div>
+                    <div class="form-field">
+                        <label for="ev-desc">Описание</label>
+                        <textarea id="ev-desc" class="input" rows="3" maxlength="1000" placeholder="Что происходит, во сколько, для кого…"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">
+                            <i data-lucide="sparkles" aria-hidden="true"></i>Запустить ивент
+                        </button>
+                    </div>
+                </form>
+
+                <div class="card card--flush">
+                    <div class="card__head card__head--padded">
+                        <h2 class="card__title">Активные</h2>
+                    </div>
+                    <ul id="events-list" class="list"></ul>
                 </div>
             </section>
 
-            <!-- TAB: Events -->
-            <section id="tab-events" class="tab-content">
-                <div class="page-header">
-                    <h1>Ивенты</h1>
-                    <p class="subtitle">Что происходит прямо сейчас в локациях города</p>
-                </div>
-                <div class="card">
-                    <form id="event-form" class="place-form">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Локация *</label>
-                                <select id="ev-place" class="input" required>
-                                    <option value="">Выберите место...</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Длительность</label>
-                                <select id="ev-hours" class="input">
-                                    <option value="4">4 часа</option>
-                                    <option value="8">8 часов</option>
-                                    <option value="24" selected>Сутки</option>
-                                    <option value="72">3 дня</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Название ивента *</label>
-                            <input type="text" id="ev-title" class="input"
-                                placeholder="Фестиваль плова в Ташкент Сити" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Описание</label>
-                            <textarea id="ev-desc" class="input" rows="3"
-                                placeholder="Что происходит, во сколько, для кого..."></textarea>
-                        </div>
-
-                        <div class="form-actions">
-                            <button type="submit" class="btn-primary btn-lg">
-                                <i data-lucide="sparkles"></i> Запустить ивент
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Events List -->
-                <div class="card" style="margin-top: 20px;">
-                    <h3>Активные ивенты</h3>
-                    <div id="events-list" class="events-list">
-                        <p class="empty-state">Пока нет активных ивентов</p>
+            <!-- Telegram parser -->
+            <section id="tab-telegram" class="tab" aria-labelledby="h-telegram" hidden>
+                <header class="page-head">
+                    <h1 id="h-telegram">Парсер Telegram</h1>
+                    <p>Вставьте текст поста — найдём упомянутые места и подготовим ивент</p>
+                </header>
+                <form id="parse-form" class="card form" novalidate>
+                    <div class="form-field">
+                        <label for="tg-text">Текст поста</label>
+                        <textarea id="tg-text" class="input" rows="6" maxlength="4000"
+                            placeholder="Внимание! В Magic City сегодня начинается фестиваль цветов! Музыка и шоу фонтанов до 22:00."></textarea>
+                        <p class="field-error" id="tg-text-error"></p>
                     </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">
+                            <i data-lucide="scan-search" aria-hidden="true"></i>Найти места
+                        </button>
+                    </div>
+                </form>
+                <div id="parse-result" class="card card--flush" hidden>
+                    <div class="card__head card__head--padded">
+                        <h2 class="card__title">Результат</h2>
+                        <span class="toolbar__count" id="parse-title"></span>
+                    </div>
+                    <ul id="parse-output" class="list"></ul>
                 </div>
             </section>
-
-            <!-- TAB: Telegram Parser -->
-            <section id="tab-telegram" class="tab-content">
-                <div class="page-header">
-                    <h1>Телеграм-парсер</h1>
-                    <p class="subtitle">Вставь текст поста — система найдёт место и создаст ивент</p>
-                </div>
-                <div class="card">
-                    <div class="form-group">
-                        <label>Текст поста из Telegram</label>
-                        <textarea id="tg-text" class="input" rows="6" placeholder="Внимание! В Magic City сегодня начинается грандиозный фестиваль цветов! Будет музыка и шоу фонтанов до 22:00."></textarea>
-                    </div>
-                    <button class="btn-primary btn-lg" id="parse-btn">
-                        <i data-lucide="sparkles"></i> Парсить пост
-                    </button>
-
-                    <div id="parse-result" class="parse-result" style="display: none;">
-                        <h3>Результат парсинга</h3>
-                        <div id="parse-output"></div>
-                    </div>
-                </div>
-            </section>
-
         </main>
     </div>
 
-    <!-- Toast -->
-    <div id="toast" class="toast"></div>
-
-    <!-- Confirm Modal -->
-    <div id="confirm-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-card">
-            <h3 id="confirm-title">Удалить место?</h3>
-            <p id="confirm-text">Это действие нельзя отменить.</p>
-            <div class="modal-actions">
-                <button class="btn-danger" id="confirm-yes">Удалить</button>
-                <button class="btn-secondary" id="confirm-no">Отмена</button>
+    <!-- Confirm -->
+    <div id="confirm-modal" class="modal" hidden>
+        <div class="modal__card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+            <h2 id="confirm-title" class="modal__title"></h2>
+            <p id="confirm-text" class="modal__text"></p>
+            <div class="modal__actions">
+                <button type="button" class="modal__btn" id="confirm-no">Отмена</button>
+                <button type="button" class="modal__btn modal__btn--danger" id="confirm-yes">Удалить</button>
             </div>
         </div>
     </div>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="shared.js"></script>
     <script src="admin.js"></script>
 </body>
 </html>

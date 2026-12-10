@@ -1,1209 +1,950 @@
 /* ============================================================
-   VibeCity — Frontend Application
+   VibeCity — map application
+   Depends on: Leaflet, Leaflet.markercluster, Lucide, shared.js, metro-data.js
    ============================================================ */
 
 (() => {
     'use strict';
 
+    const VC = window.VC;
+    const { METRO_LINES, METRO_TRANSFERS } = window.VC_METRO;
+    const { KEYS, escapeHtml, safeUrl, cssUrl, categoryMeta } = VC;
+
     // ============================================================
-    // Constants & Config
+    // Translations
     // ============================================================
 
-    const STORAGE_KEY = 'vibecity_places';
-    const EVENTS_KEY = 'vibecity_events';
-    const FEED_KEY = 'vibecity_feed';
-    const THEME_KEY = 'vibecity_theme';
-    const USER_KEY = 'vibecity_user';
-    const LANG_KEY = 'vibecity_lang';
-
-    const TRANSLATIONS = {
+    const T = {
         ru: {
-            brand_status: "Ташкент · Live",
-            search_placeholder: "Найти место...",
-            all: "Все",
-            cat_fun: "Развлечения",
-            cat_food: "Еда",
-            cat_park: "Парки",
-            cat_culture: "Культура",
-            cat_shop: "Шопинг",
-            pulse_title: "Пульс города",
-            pulse_online: "Онлайн",
-            pulse_votes: "Голосов",
-            pulse_vibe: "Вайб",
-            top_today: "Топ сегодня",
-            activity_feed: "Лента активности",
-            now_burning: "Сейчас горит",
-            events: "События",
-            profile_title: "Твой профиль",
-            rank_explorer: "исследователь",
-            votes_label: "Голосов",
-            places_label: "Мест",
-            lvl_label: "LVL",
-            settings: "Настройки",
-            theme_dark: "Тёмная тема",
-            notifications: "Уведомления",
-            language: "Язык",
-            edit_btn: "Редактировать",
-            back: "Назад",
-            welcome_title: "Добро пожаловать в VibeCity",
-            welcome_subtitle: "Узнай, чем дышит Ташкент прямо сейчас",
-            reg_name_label: "Как тебя зовут?",
-            reg_name_placeholder: "Твоё имя или никнейм",
-            reg_avatar_label: "Выбери аватар",
-            reg_start: "Начать исследовать",
-            vibe_fire: "Кайф",
-            vibe_dead: "Глухо",
-            vibe_cry: "Скучно",
-            how_is_it: "Как тут сейчас?",
-            crowdedness: "Загруженность",
-            current_occupancy: "Сейчас здесь",
-            your_vote: "Твой голос",
-            toast_voted: "Голос засчитан",
-            toast_unvoted: "Голос отменён",
-            toast_name_saved: "Имя сохранено!",
-            toast_notif_on: "Уведомления включены",
-            toast_notif_off: "Уведомления выключены",
-            toast_lang_changed: "Язык изменён",
-            toast_loc_error: "Геолокация недоступна",
-            toast_loc_finding: "Определяю местоположение...",
-            toast_loc_success: "Вы здесь!",
-            toast_update: "Данные обновлены",
-            share: "Поделиться",
-            toast_shared: "Ссылка скопирована!",
-            feed_in: "в",
-            save_btn: "Сохранить",
-            edit_avatar: "Изменить аватар",
-            empty_feed: "Пока тихо",
-            empty_events: "Скоро появится",
-            empty_search: "Ничего не нашлось",
-            anon_user: "Кто-то",
-            time_now: "только что",
-            time_min: "мин назад",
-            time_hour: "ч назад",
-            time_day: "д назад",
-            time_actual: "актуально",
-            time_old: "устарело",
-            metro_map: "Карта метро",
-            metro_station: "Станция метро",
-            or_divider: "или",
-            logout: "Выйти",
-            logout_confirm: "Вы уверены, что хотите выйти?",
-            logged_out: "Вы вышли из системы",
-            people_suffix: "чел.",
-            theme_dark_on: "Тёмная тема",
-            theme_light_on: "Светлая тема",
-            hello: "Привет",
-            welcome_short: "Добро пожаловать",
-            google_error: "Ошибка входа через Google",
-            feat_map: "Живая карта мест и событий",
-            feat_vote: "Голосуй за вайб: кайф, глухо или скучно",
-            feat_pulse: "Следи за пульсом города в реальном времени",
-            pulse_events: "Событий",
-            events_by: "по данным",
-            events_updated: "обновлено",
-            event_read: "Читать на Afisha.uz",
-            taxi_btn: "Такси сюда",
-            member_since: "с нами с",
-            rank_1: "новичок",
-            rank_2: "исследователь",
-            rank_3: "знаток города",
-            rank_4: "легенда города",
-            level_hint: "до следующего уровня",
-            level_max: "максимальный уровень",
-            feed_new_event: "Новое событие",
-            feed_you: "Ты",
-            reg_name_error: "Имя — минимум 2 символа",
-            afisha_concert: "Концерт",
-            afisha_theatre: "Театр",
-            afisha_exhibition: "Выставка",
-            afisha_city: "Город",
-            upload_avatar: "Своё фото",
-            avatar_error: "Не удалось загрузить фото",
-            chat_title: "Чат места",
-            chat_placeholder: "Что тут происходит?",
-            chat_empty: "Тут пока тихо — напиши первым!",
-            chat_slow: "Не так быстро 🙂",
-            chat_note: "Демо-чат: до подключения сервера сообщения видны только на этом устройстве"
+            doc_title: 'VibeCity — Живой Пульс Ташкента',
+            brand_status: 'Ташкент · Live',
+            search_placeholder: 'Найти место',
+            all: 'Все', cat_fun: 'Развлечения', cat_food: 'Еда', cat_park: 'Парки', cat_culture: 'Культура', cat_shop: 'Шопинг', cat_other: 'Место',
+            filters_label: 'Категории',
+            pulse_title: 'Пульс города', pulse_events: 'Событий', pulse_votes: 'Голосов', pulse_vibe: 'Вайб',
+            top_today: 'Топ сегодня', activity_feed: 'Лента активности', now_burning: 'Сейчас горит', events: 'События',
+            tab_pulse: 'Пульс', tab_map: 'Карта', tab_events: 'Места',
+            profile_title: 'Профиль', votes_label: 'Голосов', places_label: 'Мест', lvl_label: 'Уровень',
+            settings: 'Настройки', theme_dark: 'Тёмная тема', notifications: 'Уведомления о событиях', language: 'Язык',
+            edit_btn: 'Редактировать профиль', back: 'Назад', cancel: 'Отмена', save_btn: 'Сохранить', edit_avatar: 'Аватар',
+            welcome_title: 'Добро пожаловать в VibeCity', welcome_subtitle: 'Узнай, чем дышит Ташкент прямо сейчас',
+            reg_name_label: 'Как тебя зовут?', reg_name_placeholder: 'Имя или никнейм', reg_avatar_label: 'Выбери аватар',
+            reg_start: 'Начать', reg_name_error: 'Имя — минимум 2 символа',
+            feat_map: 'Живая карта мест и событий', feat_vote: 'Голосуй за вайб: кайф, глухо или скучно', feat_pulse: 'Следи за пульсом города в реальном времени',
+            or_divider: 'или', google_error: 'Не удалось войти через Google',
+            vibe_fire: 'Кайф', vibe_dead: 'Глухо', vibe_cry: 'Скучно',
+            status_fire: 'Огонь', status_mid: 'Спокойно', status_dead: 'Глухо', status_event: 'Событие',
+            how_is_it: 'Как тут сейчас', your_vote: 'Твой голос', vote_hint: 'Нажми ещё раз, чтобы отменить голос',
+            crowdedness: 'Загруженность', current_occupancy: 'Сейчас здесь', people_suffix: 'чел.', crowd_note: 'Оценка по числу голосов',
+            toast_voted: 'Голос засчитан', toast_unvoted: 'Голос отменён', toast_name_saved: 'Профиль сохранён',
+            toast_notif_on: 'Уведомления включены', toast_notif_off: 'Уведомления выключены',
+            notif_denied: 'Браузер запретил уведомления', notif_unsupported: 'Браузер не поддерживает уведомления',
+            notif_title: 'Новые события в Ташкенте',
+            toast_lang_changed: 'Язык изменён', toast_loc_finding: 'Определяю местоположение…', toast_loc_success: 'Вы здесь',
+            toast_loc_error: 'Не удалось определить местоположение', toast_loc_denied: 'Доступ к геопозиции запрещён',
+            toast_update: 'Данные обновлены', share: 'Поделиться', toast_shared: 'Ссылка скопирована', share_failed: 'Не удалось скопировать ссылку',
+            taxi_btn: 'Такси сюда',
+            feed_in: 'в', feed_you: 'Ты', feed_new_event: 'Новое событие',
+            empty_feed: 'Пока тихо', empty_feed_hint: 'Проголосуй за место — запись появится здесь',
+            empty_events: 'Событий пока нет', events_error: 'Не удалось загрузить события', events_cached: 'Показаны сохранённые события',
+            retry: 'Повторить', empty_search: 'Ничего не нашлось', empty_filter: 'В этой категории пока пусто',
+            time_now: 'только что', time_min: 'мин назад', time_hour: 'ч назад', time_day: 'д назад',
+            time_actual: 'актуально', time_old: 'давно не обновлялось',
+            metro_map: 'Карта метро', metro_station: 'Станция метро', metro_hint: 'Нажми на станцию, чтобы показать её на карте',
+            logout: 'Выйти', logout_confirm: 'Выйти из профиля?', logout_text: 'История твоих голосов на этом устройстве будет очищена.',
+            logged_out: 'Вы вышли из профиля',
+            theme_dark_on: 'Тёмная тема', theme_light_on: 'Светлая тема', hello: 'Привет', welcome_short: 'Добро пожаловать',
+            events_by: 'по данным', events_updated: 'обновлено',
+            member_since: 'С нами с', rank_1: 'Новичок', rank_2: 'Исследователь', rank_3: 'Знаток города', rank_4: 'Легенда города',
+            level_hint: 'до следующего уровня', level_max: 'Максимальный уровень',
+            afisha_concert: 'Концерт', afisha_theatre: 'Театр', afisha_exhibition: 'Выставка', afisha_city: 'Город',
+            upload_avatar: 'Своё фото', avatar_error: 'Не удалось загрузить фото', avatar_n: 'Аватар {n}',
+            chat_title: 'Чат места', chat_placeholder: 'Что тут происходит?', chat_empty: 'Тут пока тихо — напиши первым',
+            chat_slow: 'Не так быстро', chat_note: 'Демо-чат: сообщения хранятся только на этом устройстве', chat_send: 'Отправить',
+            place_not_found: 'Место из ссылки не найдено', local_event: 'Событие',
+            a_map: 'Карта Ташкента', a_theme: 'Сменить тему', a_locate: 'Моя геопозиция', a_profile: 'Профиль', a_close: 'Закрыть',
+            a_toggle_panel: 'Свернуть или развернуть панель', a_right_panel: 'Места и события', a_nav: 'Навигация'
         },
         en: {
-            brand_status: "Tashkent · Live",
-            search_placeholder: "Search places...",
-            all: "All",
-            cat_fun: "Entertainment",
-            cat_food: "Food",
-            cat_park: "Parks",
-            cat_culture: "Culture",
-            cat_shop: "Shopping",
-            pulse_title: "City Pulse",
-            pulse_online: "Online",
-            pulse_votes: "Votes",
-            pulse_vibe: "Vibe",
-            top_today: "Top Today",
-            activity_feed: "Activity Feed",
-            now_burning: "Now Burning",
-            events: "Events",
-            profile_title: "Your Profile",
-            rank_explorer: "explorer",
-            votes_label: "Votes",
-            places_label: "Places",
-            lvl_label: "LVL",
-            settings: "Settings",
-            theme_dark: "Dark Theme",
-            notifications: "Notifications",
-            language: "Language",
-            edit_btn: "Edit Profile",
-            back: "Back",
-            welcome_title: "Welcome to VibeCity",
-            welcome_subtitle: "See what Tashkent is breathing right now",
-            reg_name_label: "What's your name?",
-            reg_name_placeholder: "Your name or nickname",
-            reg_avatar_label: "Choose avatar",
-            reg_start: "Start Exploring",
-            vibe_fire: "Fire",
-            vibe_dead: "Dead",
-            vibe_cry: "Boring",
-            how_is_it: "How's it now?",
-            crowdedness: "Crowdedness",
-            current_occupancy: "Currently here",
-            your_vote: "Your Vote",
-            toast_voted: "Vote counted",
-            toast_unvoted: "Vote canceled",
-            toast_name_saved: "Name saved!",
-            toast_notif_on: "Notifications enabled",
-            toast_notif_off: "Notifications disabled",
-            toast_lang_changed: "Language changed",
-            toast_loc_error: "Geolocation unavailable",
-            toast_loc_finding: "Locating...",
-            toast_loc_success: "You are here!",
-            toast_update: "Data updated",
-            share: "Share",
-            toast_shared: "Link copied!",
-            feed_in: "at",
-            save_btn: "Save",
-            edit_avatar: "Change Avatar",
-            empty_feed: "Quiet for now",
-            empty_events: "Coming soon",
-            empty_search: "No results",
-            anon_user: "Someone",
-            time_now: "just now",
-            time_min: "min ago",
-            time_hour: "h ago",
-            time_day: "d ago",
-            time_actual: "active",
-            time_old: "stale",
-            metro_map: "Metro Map",
-            metro_station: "Metro station",
-            or_divider: "or",
-            logout: "Log out",
-            logout_confirm: "Are you sure you want to log out?",
-            logged_out: "Logged out",
-            people_suffix: "ppl",
-            theme_dark_on: "Dark theme",
-            theme_light_on: "Light theme",
-            hello: "Hello",
-            welcome_short: "Welcome",
-            google_error: "Google sign-in failed",
-            feat_map: "Live map of places and events",
-            feat_vote: "Vote the vibe: fire, dead or boring",
-            feat_pulse: "Watch the city pulse in real time",
-            pulse_events: "Events",
-            events_by: "powered by",
-            events_updated: "updated",
-            event_read: "Read on Afisha.uz",
-            taxi_btn: "Taxi here",
-            member_since: "member since",
-            rank_1: "newbie",
-            rank_2: "explorer",
-            rank_3: "city expert",
-            rank_4: "city legend",
-            level_hint: "to the next level",
-            level_max: "max level",
-            feed_new_event: "New event",
-            feed_you: "You",
-            reg_name_error: "Name must be at least 2 characters",
-            afisha_concert: "Concert",
-            afisha_theatre: "Theatre",
-            afisha_exhibition: "Exhibition",
-            afisha_city: "City",
-            upload_avatar: "Your photo",
-            avatar_error: "Couldn't load the photo",
-            chat_title: "Place chat",
-            chat_placeholder: "What's happening here?",
-            chat_empty: "Quiet here — be the first to write!",
-            chat_slow: "Not so fast 🙂",
-            chat_note: "Demo chat: messages stay on this device until a backend is connected"
+            doc_title: 'VibeCity — The Live Pulse of Tashkent',
+            brand_status: 'Tashkent · Live',
+            search_placeholder: 'Search places',
+            all: 'All', cat_fun: 'Entertainment', cat_food: 'Food', cat_park: 'Parks', cat_culture: 'Culture', cat_shop: 'Shopping', cat_other: 'Place',
+            filters_label: 'Categories',
+            pulse_title: 'City Pulse', pulse_events: 'Events', pulse_votes: 'Votes', pulse_vibe: 'Vibe',
+            top_today: 'Top Today', activity_feed: 'Activity', now_burning: 'Hot Right Now', events: 'Events',
+            tab_pulse: 'Pulse', tab_map: 'Map', tab_events: 'Places',
+            profile_title: 'Profile', votes_label: 'Votes', places_label: 'Places', lvl_label: 'Level',
+            settings: 'Settings', theme_dark: 'Dark Appearance', notifications: 'Event Notifications', language: 'Language',
+            edit_btn: 'Edit Profile', back: 'Back', cancel: 'Cancel', save_btn: 'Save', edit_avatar: 'Avatar',
+            welcome_title: 'Welcome to VibeCity', welcome_subtitle: 'See what Tashkent is up to right now',
+            reg_name_label: "What's your name?", reg_name_placeholder: 'Name or nickname', reg_avatar_label: 'Choose an avatar',
+            reg_start: 'Get Started', reg_name_error: 'Name must be at least 2 characters',
+            feat_map: 'A live map of places and events', feat_vote: 'Vote the vibe: fire, dead or boring', feat_pulse: 'Follow the city pulse in real time',
+            or_divider: 'or', google_error: 'Google sign-in failed',
+            vibe_fire: 'Fire', vibe_dead: 'Dead', vibe_cry: 'Boring',
+            status_fire: 'Fire', status_mid: 'Calm', status_dead: 'Dead', status_event: 'Event',
+            how_is_it: 'How it is now', your_vote: 'Your vote', vote_hint: 'Tap again to remove your vote',
+            crowdedness: 'Crowd', current_occupancy: 'Here now', people_suffix: 'people', crowd_note: 'Estimated from votes',
+            toast_voted: 'Vote counted', toast_unvoted: 'Vote removed', toast_name_saved: 'Profile saved',
+            toast_notif_on: 'Notifications on', toast_notif_off: 'Notifications off',
+            notif_denied: 'Notifications are blocked by the browser', notif_unsupported: "This browser doesn't support notifications",
+            notif_title: 'New events in Tashkent',
+            toast_lang_changed: 'Language changed', toast_loc_finding: 'Finding your location…', toast_loc_success: 'You are here',
+            toast_loc_error: "Couldn't get your location", toast_loc_denied: 'Location access is blocked',
+            toast_update: 'Data updated', share: 'Share', toast_shared: 'Link copied', share_failed: "Couldn't copy the link",
+            taxi_btn: 'Taxi here',
+            feed_in: 'at', feed_you: 'You', feed_new_event: 'New event',
+            empty_feed: 'Quiet for now', empty_feed_hint: 'Vote for a place and it will show up here',
+            empty_events: 'No events yet', events_error: "Couldn't load events", events_cached: 'Showing saved events',
+            retry: 'Try Again', empty_search: 'No results', empty_filter: 'Nothing in this category yet',
+            time_now: 'just now', time_min: 'min ago', time_hour: 'h ago', time_day: 'd ago',
+            time_actual: 'current', time_old: 'outdated',
+            metro_map: 'Metro Map', metro_station: 'Metro station', metro_hint: 'Tap a station to show it on the map',
+            logout: 'Sign Out', logout_confirm: 'Sign out?', logout_text: 'Your vote history on this device will be cleared.',
+            logged_out: 'Signed out',
+            theme_dark_on: 'Dark appearance', theme_light_on: 'Light appearance', hello: 'Hi', welcome_short: 'Welcome',
+            events_by: 'powered by', events_updated: 'updated',
+            member_since: 'Member since', rank_1: 'Newcomer', rank_2: 'Explorer', rank_3: 'City Expert', rank_4: 'City Legend',
+            level_hint: 'to the next level', level_max: 'Max level',
+            afisha_concert: 'Concert', afisha_theatre: 'Theatre', afisha_exhibition: 'Exhibition', afisha_city: 'City',
+            upload_avatar: 'Your photo', avatar_error: "Couldn't load the photo", avatar_n: 'Avatar {n}',
+            chat_title: 'Place Chat', chat_placeholder: "What's happening here?", chat_empty: 'Quiet here — be the first to write',
+            chat_slow: 'Not so fast', chat_note: 'Demo chat: messages are stored on this device only', chat_send: 'Send',
+            place_not_found: "The shared place wasn't found", local_event: 'Event',
+            a_map: 'Map of Tashkent', a_theme: 'Toggle appearance', a_locate: 'My location', a_profile: 'Profile', a_close: 'Close',
+            a_toggle_panel: 'Collapse or expand panel', a_right_panel: 'Places and events', a_nav: 'Navigation'
         },
         uz: {
-            brand_status: "Toshkent · Live",
-            search_placeholder: "Joyni izlash...",
-            all: "Hammasi",
-            cat_fun: "Ko'ngilochar",
-            cat_food: "Taomlar",
-            cat_park: "Bog'lar",
-            cat_culture: "Madaniyat",
-            cat_shop: "Xaridlar",
-            pulse_title: "Shahar pulsi",
-            pulse_online: "Onlayn",
-            pulse_votes: "Ovozlar",
-            pulse_vibe: "Vayb",
-            top_today: "Bugun topda",
-            activity_feed: "Faollik tasmasi",
-            now_burning: "Hozir qizg'in",
-            events: "Tadbirlar",
-            profile_title: "Sizning profilingiz",
-            rank_explorer: "tadqiqotchi",
-            votes_label: "Ovozlar",
-            places_label: "Joylar",
-            lvl_label: "LVL",
-            settings: "Sozlamalar",
-            theme_dark: "Tungi mavzu",
-            notifications: "Bildirishnomalar",
-            language: "Til",
-            edit_btn: "Tahrirlash",
-            back: "Orqaga",
-            welcome_title: "VibeCity-ga xush kelibsiz",
-            welcome_subtitle: "Toshkent hozir nima bilan nafas olayotganini biling",
-            reg_name_label: "Ismingiz nima?",
-            reg_name_placeholder: "Ismingiz yoki taxallusingiz",
-            reg_avatar_label: "Avatar tanlang",
-            reg_start: "Tadqiqotni boshlash",
-            vibe_fire: "Kayf",
-            vibe_dead: "Jimjit",
-            vibe_cry: "Zerikarli",
-            how_is_it: "Hozir bu yerda qanday?",
-            crowdedness: "Bandlik",
-            current_occupancy: "Hozir bu yerda",
-            your_vote: "Sizning ovozingiz",
-            toast_voted: "Ovoz qabul qilindi",
-            toast_unvoted: "Ovoz bekor qilindi",
-            toast_name_saved: "Ism saqlandi!",
-            toast_notif_on: "Bildirishnomalar yoqildi",
-            toast_notif_off: "Bildirishnomalar o'chirildi",
-            toast_lang_changed: "Til o'zgartirildi",
-            toast_loc_error: "Geolokatsiya mavjud emas",
-            toast_loc_finding: "Joylashuv aniqlanmoqda...",
-            toast_loc_success: "Siz shu yerdasiz!",
-            toast_update: "Ma'lumotlar yangilandi",
-            share: "Ulashish",
-            toast_shared: "Havola nusxalandi!",
-            feed_in: "joyida",
-            save_btn: "Saqlash",
-            edit_avatar: "Avatarni o'zgartirish",
-            empty_feed: "Hozircha tinch",
-            empty_events: "Tez orada",
-            empty_search: "Hech narsa topilmadi",
-            anon_user: "Kimdir",
-            time_now: "hozirgina",
-            time_min: "daq oldin",
-            time_hour: "soat oldin",
-            time_day: "kun oldin",
-            time_actual: "faol",
-            time_old: "eskirgan",
-            metro_map: "Metro xaritasi",
-            metro_station: "Metro bekati",
-            or_divider: "yoki",
-            logout: "Chiqish",
-            logout_confirm: "Chiqishga ishonchingiz komilmi?",
-            logged_out: "Tizimdan chiqdingiz",
-            people_suffix: "kishi",
-            theme_dark_on: "Tungi mavzu",
-            theme_light_on: "Kunduzgi mavzu",
-            hello: "Salom",
-            welcome_short: "Xush kelibsiz",
-            google_error: "Google orqali kirishda xatolik",
-            feat_map: "Joylar va tadbirlarning jonli xaritasi",
-            feat_vote: "Vayb uchun ovoz bering: kayf, jimjit yoki zerikarli",
-            feat_pulse: "Shahar pulsini real vaqtda kuzating",
-            pulse_events: "Tadbirlar",
-            events_by: "manba:",
-            events_updated: "yangilandi",
-            event_read: "Afisha.uz'da o'qish",
-            taxi_btn: "Taksi chaqirish",
-            member_since: "a'zo:",
-            rank_1: "yangi",
-            rank_2: "tadqiqotchi",
-            rank_3: "shahar bilimdoni",
-            rank_4: "shahar afsonasi",
-            level_hint: "keyingi darajagacha",
-            level_max: "eng yuqori daraja",
-            feed_new_event: "Yangi tadbir",
-            feed_you: "Siz",
-            reg_name_error: "Ism kamida 2 ta belgidan iborat bo'lsin",
-            afisha_concert: "Konsert",
-            afisha_theatre: "Teatr",
-            afisha_exhibition: "Ko'rgazma",
-            afisha_city: "Shahar",
-            upload_avatar: "O'z rasmingiz",
-            avatar_error: "Rasm yuklanmadi",
-            chat_title: "Joy chati",
-            chat_placeholder: "Bu yerda nima bo'lyapti?",
-            chat_empty: "Hozircha jim — birinchi bo'lib yozing!",
-            chat_slow: "Shoshilmang 🙂",
-            chat_note: "Demo-chat: server ulangunga qadar xabarlar faqat shu qurilmada ko'rinadi"
+            doc_title: 'VibeCity — Toshkentning jonli pulsi',
+            brand_status: 'Toshkent · Live',
+            search_placeholder: 'Joy qidirish',
+            all: 'Hammasi', cat_fun: 'Koʻngilochar', cat_food: 'Taomlar', cat_park: 'Bogʻlar', cat_culture: 'Madaniyat', cat_shop: 'Xaridlar', cat_other: 'Joy',
+            filters_label: 'Toifalar',
+            pulse_title: 'Shahar pulsi', pulse_events: 'Tadbirlar', pulse_votes: 'Ovozlar', pulse_vibe: 'Vayb',
+            top_today: 'Bugun topda', activity_feed: 'Faollik', now_burning: 'Hozir qizgʻin', events: 'Tadbirlar',
+            tab_pulse: 'Puls', tab_map: 'Xarita', tab_events: 'Joylar',
+            profile_title: 'Profil', votes_label: 'Ovozlar', places_label: 'Joylar', lvl_label: 'Daraja',
+            settings: 'Sozlamalar', theme_dark: 'Tungi mavzu', notifications: 'Tadbir bildirishnomalari', language: 'Til',
+            edit_btn: 'Profilni tahrirlash', back: 'Orqaga', cancel: 'Bekor qilish', save_btn: 'Saqlash', edit_avatar: 'Avatar',
+            welcome_title: 'VibeCity-ga xush kelibsiz', welcome_subtitle: 'Toshkent hozir nima bilan yashayotganini biling',
+            reg_name_label: 'Ismingiz nima?', reg_name_placeholder: 'Ism yoki taxallus', reg_avatar_label: 'Avatar tanlang',
+            reg_start: 'Boshlash', reg_name_error: 'Ism kamida 2 ta belgidan iborat boʻlsin',
+            feat_map: 'Joylar va tadbirlarning jonli xaritasi', feat_vote: 'Vayb uchun ovoz bering: kayf, jimjit yoki zerikarli', feat_pulse: 'Shahar pulsini real vaqtda kuzating',
+            or_divider: 'yoki', google_error: 'Google orqali kirib boʻlmadi',
+            vibe_fire: 'Kayf', vibe_dead: 'Jimjit', vibe_cry: 'Zerikarli',
+            status_fire: 'Qizgʻin', status_mid: 'Sokin', status_dead: 'Jimjit', status_event: 'Tadbir',
+            how_is_it: 'Hozir qanday', your_vote: 'Sizning ovozingiz', vote_hint: 'Ovozni bekor qilish uchun yana bosing',
+            crowdedness: 'Bandlik', current_occupancy: 'Hozir bu yerda', people_suffix: 'kishi', crowd_note: 'Ovozlar soni boʻyicha taxmin',
+            toast_voted: 'Ovoz qabul qilindi', toast_unvoted: 'Ovoz bekor qilindi', toast_name_saved: 'Profil saqlandi',
+            toast_notif_on: 'Bildirishnomalar yoqildi', toast_notif_off: 'Bildirishnomalar oʻchirildi',
+            notif_denied: 'Brauzer bildirishnomalarni taqiqlagan', notif_unsupported: 'Brauzer bildirishnomalarni qoʻllab-quvvatlamaydi',
+            notif_title: 'Toshkentda yangi tadbirlar',
+            toast_lang_changed: 'Til oʻzgartirildi', toast_loc_finding: 'Joylashuv aniqlanmoqda…', toast_loc_success: 'Siz shu yerdasiz',
+            toast_loc_error: 'Joylashuvni aniqlab boʻlmadi', toast_loc_denied: 'Geolokatsiyaga ruxsat berilmagan',
+            toast_update: 'Maʼlumotlar yangilandi', share: 'Ulashish', toast_shared: 'Havola nusxalandi', share_failed: 'Havolani nusxalab boʻlmadi',
+            taxi_btn: 'Taksi chaqirish',
+            feed_in: '—', feed_you: 'Siz', feed_new_event: 'Yangi tadbir',
+            empty_feed: 'Hozircha tinch', empty_feed_hint: 'Joyga ovoz bering — yozuv shu yerda paydo boʻladi',
+            empty_events: 'Hozircha tadbirlar yoʻq', events_error: 'Tadbirlarni yuklab boʻlmadi', events_cached: 'Saqlangan tadbirlar koʻrsatilmoqda',
+            retry: 'Qayta urinish', empty_search: 'Hech narsa topilmadi', empty_filter: 'Bu toifada hozircha boʻsh',
+            time_now: 'hozirgina', time_min: 'daq oldin', time_hour: 'soat oldin', time_day: 'kun oldin',
+            time_actual: 'dolzarb', time_old: 'eskirgan',
+            metro_map: 'Metro xaritasi', metro_station: 'Metro bekati', metro_hint: 'Xaritada koʻrsatish uchun bekatni bosing',
+            logout: 'Chiqish', logout_confirm: 'Profildan chiqasizmi?', logout_text: 'Bu qurilmadagi ovozlar tarixi tozalanadi.',
+            logged_out: 'Profildan chiqdingiz',
+            theme_dark_on: 'Tungi mavzu', theme_light_on: 'Kunduzgi mavzu', hello: 'Salom', welcome_short: 'Xush kelibsiz',
+            events_by: 'manba:', events_updated: 'yangilandi',
+            member_since: 'Aʼzo boʻlgan sana', rank_1: 'Yangi', rank_2: 'Tadqiqotchi', rank_3: 'Shahar bilimdoni', rank_4: 'Shahar afsonasi',
+            level_hint: 'keyingi darajagacha', level_max: 'Eng yuqori daraja',
+            afisha_concert: 'Konsert', afisha_theatre: 'Teatr', afisha_exhibition: 'Koʻrgazma', afisha_city: 'Shahar',
+            upload_avatar: 'Oʻz rasmingiz', avatar_error: 'Rasm yuklanmadi', avatar_n: 'Avatar {n}',
+            chat_title: 'Joy chati', chat_placeholder: 'Bu yerda nima boʻlyapti?', chat_empty: 'Hozircha jim — birinchi boʻlib yozing',
+            chat_slow: 'Shoshilmang', chat_note: 'Demo-chat: xabarlar faqat shu qurilmada saqlanadi', chat_send: 'Yuborish',
+            place_not_found: 'Havoladagi joy topilmadi', local_event: 'Tadbir',
+            a_map: 'Toshkent xaritasi', a_theme: 'Mavzuni almashtirish', a_locate: 'Mening joylashuvim', a_profile: 'Profil', a_close: 'Yopish',
+            a_toggle_panel: 'Panelni yigʻish yoki ochish', a_right_panel: 'Joylar va tadbirlar', a_nav: 'Navigatsiya'
         }
     };
 
-    const TASHKENT_CENTER = [41.3111, 69.2797];
-    const DEFAULT_ZOOM = 13;
-
-    const CATEGORY_META = {
-        'Развлечения': { icon: 'ferris-wheel', emoji: '🎡', color: '#a855f7' },
-        'Еда': { icon: 'utensils', emoji: '🍜', color: '#f97316' },
-        'Парк': { icon: 'trees', emoji: '🌳', color: '#10b981' },
-        'Культура': { icon: 'landmark', emoji: '🏛️', color: '#38bdf8' },
-        'Шопинг': { icon: 'shopping-bag', emoji: '🛍️', color: '#ec4899' }
-    };
+    const LOCALES = { ru: 'ru-RU', en: 'en-US', uz: 'uz-UZ' };
 
     const VIBE_META = {
-        '🔥': { label: 'Кайф', key: 'fire', field: 'fire', labelKey: 'vibe_fire', color: 'var(--fire)' },
-        '💀': { label: 'Глухо', key: 'dead', field: 'dead', labelKey: 'vibe_dead', color: 'var(--dead)' },
-        '😭': { label: 'Скучно', key: 'crying', field: 'crying', labelKey: 'vibe_cry', color: 'var(--cool)' }
+        '🔥': { key: 'fire', field: 'fire', labelKey: 'vibe_fire', icon: 'flame' },
+        '💀': { key: 'dead', field: 'dead', labelKey: 'vibe_dead', icon: 'skull' },
+        '😭': { key: 'cry', field: 'crying', labelKey: 'vibe_cry', icon: 'frown' }
     };
 
-    // SVG icons (inline so markers don't depend on lucide)
-    const ICONS = {
-        flame: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-        skull: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></svg>`,
-        meh: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`,
-        star: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    const AFISHA_META = {
+        concert: { icon: 'music', labelKey: 'afisha_concert', color: '#BF5AF2' },
+        theatre: { icon: 'drama', labelKey: 'afisha_theatre', color: '#64D2FF' },
+        exhibition: { icon: 'image', labelKey: 'afisha_exhibition', color: '#FF375F' },
+        city: { icon: 'building-2', labelKey: 'afisha_city', color: '#30D158' }
     };
 
-    // ============================================================
-    // Default seed data
-    // ============================================================
-
-    const DEFAULT_PLACES = [
-        {
-            name: "Бродвей (Сайилгох)", coords: [41.3126, 69.2746], category: "Развлечения",
-            description: "Главная пешеходная улица Ташкента. Артисты, стритфуд, живая музыка — тут всегда движ.",
-            fire: 24, dead: 1, crying: 0
-        },
-        {
-            name: "Magic City", coords: [41.3036, 69.2450], category: "Развлечения",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Magic_city_tungi_ko%27rinishi.jpg/960px-Magic_city_tungi_ko%27rinishi.jpg",
-            description: "Тематический парк с замком, фонтанами и ночной подсветкой. Сказка для всех возрастов.",
-            fire: 15, dead: 2, crying: 0
-        },
-        {
-            name: "Ташкент Сити", coords: [41.3165, 69.2484], category: "Парк",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Tashkent_city_8.jpg/960px-Tashkent_city_8.jpg",
-            description: "Современный деловой комплекс с небоскрёбами, фонтанами и вечерней подсветкой.",
-            fire: 8, dead: 0, crying: 0
-        },
-        {
-            name: "Minor Mosque", coords: [41.3345, 69.2770], category: "Культура",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Minor_Mosque_Tashkent.jpg/960px-Minor_Mosque_Tashkent.jpg",
-            description: "Белоснежная мечеть на берегу канала Анхор. Архитектурный шедевр нового Ташкента.",
-            fire: 4, dead: 0, crying: 1
-        },
-        {
-            name: "Chorsu Bazaar", coords: [41.3262, 69.2369], category: "Шопинг",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Chorsu_Market_general_view.jpg/960px-Chorsu_Market_general_view.jpg",
-            description: "Легендарный базар под голубыми куполами. Специи, сухофрукты, свежий хлеб — аутентичный Ташкент.",
-            fire: 10, dead: 1, crying: 0
-        },
-        {
-            name: "Amir Temur Square", coords: [41.3111, 69.2789], category: "Культура",
-            description: "Центральная площадь столицы с конной статуей Амира Тимура и фонтанами.",
-            fire: 5, dead: 2, crying: 0
-        },
-        {
-            name: "Телебашня Ташкента", coords: [41.3456, 69.2847], category: "Культура",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Tashkent_TV_Tower_179.jpg/960px-Tashkent_TV_Tower_179.jpg",
-            description: "375-метровая телевизионная башня — самое высокое сооружение в Центральной Азии.",
-            fire: 7, dead: 1, crying: 0
-        },
-        {
-            name: "Театр Навои", coords: [41.3092, 69.2715], category: "Культура",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Navoi_Theater_-_Tashkent.jpg/960px-Navoi_Theater_-_Tashkent.jpg",
-            description: "Государственный академический Большой театр имени Алишера Навои. Опера и балет мирового уровня.",
-            fire: 3, dead: 0, crying: 0
-        },
-        {
-            name: "Хазрати Имам", coords: [41.3373, 69.2401], category: "Культура",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Barakhan_Madrasah_Tashkent.jpg/960px-Barakhan_Madrasah_Tashkent.jpg",
-            description: "Священный исламский комплекс с мечетями и медресе. Хранится старейший Коран в мире.",
-            fire: 6, dead: 0, crying: 0
-        },
-        {
-            name: "Парк Навруз", coords: [41.3260, 69.2661], category: "Парк",
-            description: "Огромный этно-парк с озером, каруселями и колесом обозрения.",
-            fire: 11, dead: 0, crying: 0
-        },
-        {
-            name: "Oqtepa Lavash (Чиланзар)", coords: [41.3001, 69.2098], category: "Еда",
-            description: "Культовый ташкентский фастфуд. Самса, лаваш и шаурма — очередь показатель качества.",
-            fire: 9, dead: 3, crying: 0
-        },
-        {
-            name: "Central Asian Plov Center", coords: [41.3407, 69.2836], category: "Еда",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Central_Asian_Plov_Centre_in_Tashkent.jpg/960px-Central_Asian_Plov_Centre_in_Tashkent.jpg",
-            description: "Легендарное место, где готовят 1000 кг плова в день. Must visit для каждого гостя Ташкента.",
-            fire: 20, dead: 0, crying: 0
-        },
-        {
-            name: "ТЦ Samarqand Darvoza", coords: [41.3177, 69.2312], category: "Шопинг",
-            description: "Современный торговый центр рядом с Чорсу. Бренды, кинотеатр, фудкорт.",
-            fire: 3, dead: 5, crying: 1
-        },
-        {
-            name: "Mega Planet", coords: [41.3673, 69.2911], category: "Шопинг",
-            description: "Один из крупнейших ТРЦ Ташкента. IMAX кинотеатр, боулинг, рестораны.",
-            fire: 4, dead: 2, crying: 0
-        },
-        {
-            name: "Японский сад", coords: [41.3396, 69.2820], category: "Парк",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Japanese_garden_Tashkent_01.jpg/960px-Japanese_garden_Tashkent_01.jpg",
-            description: "Тихий уголок Японии в Ташкенте. Мостики, карпы кои, сакура и медитативная атмосфера.",
-            fire: 5, dead: 0, crying: 0
-        },
-        {
-            name: "Humo Arena", coords: [41.3080, 69.2519], category: "Развлечения",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Humo_Arena_2019.jpg/960px-Humo_Arena_2019.jpg",
-            description: "Современная ледовая арена на 12000 мест. Хоккей, концерты и шоу мирового уровня.",
-            fire: 13, dead: 1, crying: 0
-        },
-        {
-            name: "Набережная Анхор", coords: [41.3280, 69.2750], category: "Парк",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Anhor_kanali_va_O%CA%BBrda_ko%CA%BBprigi.jpg/960px-Anhor_kanali_va_O%CA%BBrda_ko%CA%BBprigi.jpg",
-            description: "Набережная канала Анхор — популярное место для вечерних прогулок и джоггинга.",
-            fire: 7, dead: 0, crying: 0
-        },
-        {
-            name: "Музей Искусств", coords: [41.3026, 69.2787], category: "Культура",
-            image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Museum_of_Arts_of_Uzbekistan_1.jpg/960px-Museum_of_Arts_of_Uzbekistan_1.jpg",
-            description: "Государственный музей искусств Узбекистана. Коллекция от древности до современности.",
-            fire: 2, dead: 0, crying: 0
-        },
-        {
-            name: "Лаби Хауз Ресторан", coords: [41.3090, 69.2650], category: "Еда",
-            description: "Уютный ресторан узбекской кухни с летней террасой. Шашлык, манты и лагман.",
-            fire: 8, dead: 1, crying: 0
-        }
-    ].map((p, i) => ({
-        ...p,
-        myVibe: null,
-        lastUpdate: Date.now() - (i * 7 + 5) * 60 * 1000
-    }));
+    const AVATAR_SEEDS = ['Felix', 'Aneka', 'Milo', 'Luna', 'Jack', 'Zoe', 'Leo', 'Nova'];
+    const avatarUrl = seed => `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
+    const DEFAULT_AVATAR = avatarUrl('Felix');
+    const GOOGLE_CLIENT_ID = '967135382385-eghfamejucht6odhrlrv53h8dc0gddgm.apps.googleusercontent.com';
+    const COMPACT_QUERY = window.matchMedia('(max-width: 1024px)');
+    const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // ============================================================
-    // Storage layer
-    // ============================================================
-
-    const Storage = {
-        loadPlaces() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                let places = raw ? JSON.parse(raw) : [...DEFAULT_PLACES];
-
-                // DATA MIGRATION: подтягиваем актуальные фото и координаты из дефолтов
-                return places.map(p => {
-                    const fresh = DEFAULT_PLACES.find(d => d.name === p.name);
-                    if (!fresh) return p;
-                    const isStock = p.image && /unsplash|picsum|loremflickr|googleusercontent/.test(p.image);
-                    return {
-                        ...p,
-                        coords: fresh.coords, // координаты выверены по OSM
-                        image: (!p.image || isStock) ? fresh.image : p.image
-                    };
-                });
-            } catch {
-                return [...DEFAULT_PLACES];
-            }
-        },
-        savePlaces(places) {
-            const clean = places.map(({ marker, ...rest }) => rest);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
-        },
-        loadEvents() {
-            try {
-                const raw = localStorage.getItem(EVENTS_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                // Истёкшие ивенты не показываем
-                return arr.filter(e => !e.expiresAt || e.expiresAt > Date.now());
-            } catch { return []; }
-        },
-        saveEvents(events) {
-            const clean = events.map(({ marker, ...rest }) => rest);
-            localStorage.setItem(EVENTS_KEY, JSON.stringify(clean));
-        },
-        loadFeed() {
-            try {
-                const raw = localStorage.getItem(FEED_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                // Drop entries older than 24h + оставляем один вайб-чек на место
-                const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-                const seenPlaces = new Set();
-                return arr.filter(e => {
-                    if (e.ts <= cutoff) return false;
-                    if (e.type) return true;
-                    if (seenPlaces.has(e.place)) return false;
-                    seenPlaces.add(e.place);
-                    return true;
-                });
-            } catch { return []; }
-        },
-        saveFeed(feed) {
-            localStorage.setItem(FEED_KEY, JSON.stringify(feed.slice(0, 50)));
-        },
-        loadTheme() {
-            return localStorage.getItem(THEME_KEY) || 'dark';
-        },
-        saveTheme(theme) {
-            localStorage.setItem(THEME_KEY, theme);
-        },
-        loadUser() {
-            try {
-                const raw = localStorage.getItem(USER_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch { return null; }
-        },
-        saveUser(user) {
-            localStorage.setItem(USER_KEY, JSON.stringify(user));
-        }
-    };
-
-    // ============================================================
-    // App state
-    // ============================================================
-
-    const state = {
-        places: Storage.loadPlaces(),
-        events: Storage.loadEvents(),
-        feed: Storage.loadFeed(),
-        theme: Storage.loadTheme(),
-        myVotes: JSON.parse(localStorage.getItem('vibecity_my_votes') || '[]'),
-        activeFilter: 'all',
-        currentPlace: null,
-        markers: new Map(), // place name -> marker
-        user: Storage.loadUser(),
-        lang: localStorage.getItem(LANG_KEY) || 'ru',
-        perf: 'medium', // Will be updated on init
-        markerCluster: null // Cluster group
-    };
-
-    // ============================================================
-    // Performance Module
-    // ============================================================
-
-    const Perf = {
-        init() {
-            // Get hardware info
-            const cores = navigator.hardwareConcurrency || 4;
-            const ram = navigator.deviceMemory || 4; // GB (not supported in all browsers)
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-            if (cores <= 4 || ram <= 2 || (isMobile && ram <= 4)) {
-                state.perf = 'low';
-            } else if (cores >= 8 && ram >= 8) {
-                state.perf = 'high';
-            } else {
-                state.perf = 'medium';
-            }
-
-            document.body.classList.add(`perf-${state.perf}`);
-            console.log(`[VibeCity] Device Performance: ${state.perf.toUpperCase()} (${cores} cores, ~${ram}GB RAM)`);
-        },
-        getMaxImageWidth() {
-            if (state.perf === 'low') return 400;
-            if (state.perf === 'medium') return 640;
-            return 1080;
-        }
-    };
-
-    // ============================================================
-    // Weather Module (Open-Meteo API)
-    // ============================================================
-
-    const Weather = {
-        async init() {
-            try {
-                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.3111&longitude=69.2797&current=temperature_2m,weather_code&timezone=auto');
-                const data = await res.json();
-                if (data && data.current) {
-                    this.render(data.current);
-                }
-            } catch (e) {
-                console.error("Weather Error:", e);
-            }
-        },
-        render(current) {
-            const el = $('#weather-stat');
-            const tempEl = $('#weather-temp');
-            const descEl = $('#weather-desc');
-            if (!el || !tempEl) return;
-
-            const temp = Math.round(current.temperature_2m);
-            const code = current.weather_code;
-            const info = this.getWeatherInfo(code);
-
-            tempEl.innerHTML = `<span class="weather-icon">${info.emoji}</span>${temp}°`;
-            descEl.textContent = state.lang === 'ru' ? info.ru : (state.lang === 'uz' ? info.uz : info.en);
-            el.removeAttribute('hidden');
-        },
-        getWeatherInfo(code) {
-            // WMO Weather interpretation codes (WW)
-            if (code === 0) return { emoji: '☀️', ru: 'Ясно', en: 'Clear', uz: 'Musaffo' };
-            if (code <= 3) return { emoji: '🌤️', ru: 'Облачно', en: 'Cloudy', uz: 'Bulutli' };
-            if (code <= 48) return { emoji: '🌫️', ru: 'Туман', en: 'Fog', uz: 'Tuman' };
-            if (code <= 67) return { emoji: '🌧️', ru: 'Дождь', en: 'Rain', uz: 'Yomgʻir' };
-            if (code <= 77) return { emoji: '❄️', ru: 'Снег', en: 'Snow', uz: 'Qor' };
-            if (code <= 82) return { emoji: '🌦️', ru: 'Ливень', en: 'Showers', uz: 'Jala' };
-            return { emoji: '⛈️', ru: 'Гроза', en: 'Storm', uz: 'Boʻron' };
-        }
-    };
-
-    // ============================================================
-    // i18n
-    // ============================================================
-
-    const i18n = {
-        t(key) {
-            return TRANSLATIONS[state.lang]?.[key] || TRANSLATIONS.ru[key] || key;
-        },
-        setLang(lang) {
-            if (!TRANSLATIONS[lang]) return;
-            state.lang = lang;
-            localStorage.setItem(LANG_KEY, lang);
-            this.updateDOM();
-            
-            // Re-render components that have dynamic text
-            renderMarkers();
-            renderHotList();
-            renderTopList();
-            renderPulse();
-            renderFeed();
-            renderEvents();
-            if (state.currentPlace) showPlace(state.currentPlace);
-            if (!$('#profile-overlay').hidden) showProfile(); // обновить динамические тексты профиля
-
-            // Re-render Google button if on registration screen
-            if (typeof Auth !== 'undefined' && document.getElementById("google-signin-btn")) {
-                Auth.initGoogleAuth();
-            }
-        },
-        updateDOM() {
-            $$('[data-i18n]').forEach(el => {
-                const key = el.dataset.i18n;
-                if (el.tagName === 'INPUT' && el.placeholder) {
-                    el.placeholder = this.t(key);
-                } else {
-                    // Preserve icons if they exist
-                    const icon = el.querySelector('i[data-lucide]');
-                    el.textContent = this.t(key);
-                    if (icon) el.prepend(icon);
-                }
-            });
-            // Update lucide icons as they might have been overwritten by textContent
-            refreshIcons();
-        }
-    };
-
-    // ============================================================
-    // Utilities
+    // DOM helpers
     // ============================================================
 
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-    function placeKey(p) {
-        return p.isEvent ? `event:${p.name}:${p.coords.join(',')}` : `place:${p.name}`;
-    }
-
-    function getStatus(place) {
-        if (place.isEvent) return 'event';
-        const total = place.fire + place.dead + place.crying;
-        if (total === 0) return 'mid';
-        const ratio = place.fire / total;
-        if (ratio >= 0.6 && place.fire >= 5) return 'fire';
-        if (place.dead > place.fire) return 'dead';
-        return 'mid';
-    }
-
-    function getStatusLabel(status) {
-        return ({ fire: '🔥 Fire', mid: '😐 Mid', dead: '💀 Dead', event: '✨ Event' })[status] || status;
-    }
-
-    function getCrowdedness(place) {
-        const total = place.fire + place.dead + place.crying;
-        const percent = Math.min(100, Math.round(total * 7));
-        let estimate;
-        if (total <= 2) estimate = '~50';
-        else if (total <= 6) estimate = '~150';
-        else if (total <= 12) estimate = '~400';
-        else if (total <= 20) estimate = '~700';
-        else estimate = '1000+';
-        return { percent, estimate };
-    }
-
-    function getFreshness(lastUpdate) {
-        const diff = Date.now() - (lastUpdate || 0);
-        const min = Math.floor(diff / 60000);
-        if (min < 1) return { text: i18n.t('time_now'), cls: '' };
-        if (min < 60) return { text: `${min} ${i18n.t('time_min')}`, cls: '' };
-        const hr = Math.floor(min / 60);
-        if (hr < 3) return { text: `${hr} ${i18n.t('time_hour')} · ${i18n.t('time_actual')}`, cls: 'is-stale' };
-        return { text: `${hr} ${i18n.t('time_hour')} · ${i18n.t('time_old')}`, cls: 'is-old' };
-    }
-
-    function relativeTime(ts) {
-        const diff = Date.now() - ts;
-        const sec = Math.floor(diff / 1000);
-        if (sec < 60) return i18n.t('time_now');
-        const min = Math.floor(sec / 60);
-        if (min < 60) return `${min} ${i18n.t('time_min')}`;
-        const hr = Math.floor(min / 60);
-        if (hr < 24) return `${hr} ${i18n.t('time_hour')}`;
-        return `${Math.floor(hr / 24)} ${i18n.t('time_day')}`;
-    }
-
-    function fmtNumber(n) {
-        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-        return String(n);
-    }
-
-    function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
-    }
-
-    function debounce(fn, wait = 200) {
-        let t;
+    function debounce(fn, wait = 150) {
+        let timer;
         return (...args) => {
-            clearTimeout(t);
-            t = setTimeout(() => fn(...args), wait);
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), wait);
         };
     }
 
-    function refreshIcons() {
-        if (window.lucide) window.lucide.createIcons();
+    const iconCache = new Map();
+
+    /** Inline SVG for a Lucide icon (no global DOM re-scan needed). */
+    function icon(name, cls = '') {
+        const cacheKey = name + '|' + cls;
+        if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
+        let html = `<i data-lucide="${name}" class="${cls}" aria-hidden="true"></i>`;
+        const lib = window.lucide;
+        const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
+        if (lib && lib.icons && lib.createElement && lib.icons[pascal]) {
+            const el = lib.createElement(lib.icons[pascal]);
+            el.setAttribute('aria-hidden', 'true');
+            el.setAttribute('class', `lucide lucide-${name}${cls ? ' ' + cls : ''}`);
+            html = el.outerHTML;
+        }
+        iconCache.set(cacheKey, html);
+        return html;
+    }
+
+    function hydrateStaticIcons() {
+        if (window.lucide && window.lucide.createIcons) {
+            window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+        }
+    }
+
+    const isCompact = () => COMPACT_QUERY.matches;
+
+    // ============================================================
+    // State
+    // ============================================================
+
+    function loadUser() {
+        const u = VC.readJSON(KEYS.user, null);
+        if (!u || typeof u !== 'object' || typeof u.name !== 'string' || !u.name.trim()) return null;
+        // Email is never needed by the app — drop it from profiles saved by older versions
+        const { email, ...clean } = u;
+        return {
+            ...clean,
+            name: u.name.trim().slice(0, 40),
+            avatar: safeUrl(u.avatar) || (typeof u.avatar === 'string' && u.avatar.startsWith('data:image/') ? u.avatar : DEFAULT_AVATAR),
+            notificationsEnabled: !!u.notificationsEnabled
+        };
+    }
+
+    function loadMyVotes() {
+        const arr = VC.readJSON(KEYS.myVotes, []);
+        if (!Array.isArray(arr)) return [];
+        return arr.filter(v => v && typeof v.placeId === 'string' && VIBE_META[v.vibe]);
+    }
+
+    function loadFeed() {
+        const arr = VC.readJSON(KEYS.feed, []);
+        if (!Array.isArray(arr)) return [];
+        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+        const seenPlaces = new Set();
+        return arr.filter(e => {
+            if (!e || typeof e !== 'object' || !(Number(e.ts) > cutoff)) return false;
+            if (e.type === 'event') return typeof e.title === 'string';
+            if (typeof e.place !== 'string' || !VIBE_META[e.vibe]) return false;
+            if (seenPlaces.has(e.place)) return false;
+            seenPlaces.add(e.place);
+            return true;
+        });
+    }
+
+    const savedLang = VC.readString(KEYS.lang, 'ru');
+
+    const state = {
+        places: VC.Store.loadPlaces(),
+        events: VC.Store.loadEvents(),
+        feed: loadFeed(),
+        myVotes: loadMyVotes(),
+        user: loadUser(),
+        theme: VC.preferredTheme(),
+        lang: T[savedLang] ? savedLang : 'ru',
+        filter: 'all',
+        current: null,
+        userLocation: null
+    };
+
+    const persist = {
+        places: () => VC.Store.savePlaces(state.places),
+        events: () => VC.Store.saveEvents(state.events),
+        feed: () => VC.writeJSON(KEYS.feed, state.feed.slice(0, 50)),
+        myVotes: () => VC.writeJSON(KEYS.myVotes, state.myVotes),
+        user: () => state.user ? VC.writeJSON(KEYS.user, state.user) : VC.removeKey(KEYS.user)
+    };
+
+    const allPlaces = () => [...state.places, ...state.events];
+    const placeKey = p => (p.isEvent ? 'event:' : 'place:') + p.name;
+    const findPlace = name => state.places.find(p => p.name === name) || state.events.find(e => e.name === name) || null;
+    const matchesFilter = p => state.filter === 'all' || p.category === state.filter;
+
+    // ============================================================
+    // i18n
+    // ============================================================
+
+    function t(key, vars) {
+        let s = (T[state.lang] && T[state.lang][key]) ?? T.ru[key] ?? key;
+        if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+        return s;
+    }
+
+    function catLabel(category) {
+        const meta = categoryMeta(category);
+        return meta.key === 'other' ? (category || t('cat_other')) : t('cat_' + meta.key);
+    }
+
+    function applyTranslations(root = document) {
+        $$('[data-i18n]', root).forEach(el => { el.textContent = t(el.dataset.i18n); });
+        $$('[data-i18n-placeholder]', root).forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+        $$('[data-i18n-aria]', root).forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+        document.documentElement.lang = state.lang;
+        document.title = t('doc_title');
+        $$('.js-lang-btn').forEach(btn => {
+            const active = btn.dataset.lang === state.lang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    function setLang(lang) {
+        if (!T[lang] || lang === state.lang) return;
+        state.lang = lang;
+        VC.writeString(KEYS.lang, lang);
+        applyTranslations();
+        renderAll();
+        Weather.render();
+        Afisha.renderMapMarkers();
+        if (state.current) renderDetail();
+        if (!$('#profile-overlay').hidden) renderProfile();
+        if (!$('#metro-overlay').hidden) MetroMap.render();
+        if (!$('#register-overlay').hidden) GoogleAuth.mount();
+        Toast.show(t('toast_lang_changed'), 'globe');
     }
 
     // ============================================================
-    // Image system (curated images + gradient fallback)
+    // Time & number formatting
     // ============================================================
 
-    const Images = {
-        primaryFor(place) {
-            if (place.image && /^https?:\/\//.test(place.image)) return place.image;
-            return null;
-        },
-        renderHero(place, container) {
-            const cat = CATEGORY_META[place.category] || { emoji: '📍', color: 'var(--accent)' };
-            const url = this.primaryFor(place);
+    function relativeTime(ts) {
+        const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (sec < 60) return t('time_now');
+        const min = Math.floor(sec / 60);
+        if (min < 60) return `${min} ${t('time_min')}`;
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return `${hr} ${t('time_hour')}`;
+        return `${Math.floor(hr / 24)} ${t('time_day')}`;
+    }
 
-            container.innerHTML = `
-                <div class="place__hero-img ${url ? 'skeleton is-loading' : ''}" id="hero-img"></div>
-                <div class="place__hero-fallback" id="hero-fallback" style="background: linear-gradient(135deg, ${cat.color}, ${cat.color}88); display: ${url ? 'none' : 'grid'};">
-                    <span>${cat.emoji}</span>
-                </div>
-                <div class="place__hero-overlay"></div>
-                <div class="place__hero-status" id="hero-status"></div>`;
+    function freshness(lastUpdate) {
+        const hours = (Date.now() - (lastUpdate || 0)) / 3600000;
+        if (hours < 1) return { text: relativeTime(lastUpdate), cls: 'is-fresh' };
+        if (hours < 3) return { text: `${relativeTime(lastUpdate)} · ${t('time_actual')}`, cls: '' };
+        return { text: `${relativeTime(lastUpdate)} · ${t('time_old')}`, cls: 'is-old' };
+    }
 
-            if (!url) return;
+    function fmtNumber(n) {
+        return new Intl.NumberFormat(LOCALES[state.lang], { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
+    }
 
-            const img = new Image();
-            img.onload = () => {
-                const el = container.querySelector('#hero-img');
-                if (!el) return;
-                el.style.backgroundImage = `url('${url}')`;
-                el.classList.remove('skeleton', 'is-loading');
-                el.style.opacity = '1';
-            };
-            img.onerror = () => {
-                const el = container.querySelector('#hero-img');
-                const fb = container.querySelector('#hero-fallback');
-                if (el) el.classList.remove('skeleton', 'is-loading');
-                if (fb) fb.style.display = 'grid';
-            };
-            img.src = url;
-        },
-        thumbFor(place) {
-            const cat = CATEGORY_META[place.category] || { emoji: '📍', color: 'var(--accent)' };
-            return {
-                url: this.primaryFor(place),
-                fallback: `linear-gradient(135deg, ${cat.color}, ${cat.color}88)`,
-                emoji: cat.emoji
-            };
+    // ============================================================
+    // Toast
+    // ============================================================
+
+    const Toast = (() => {
+        const el = $('#toast');
+        let timer;
+        return {
+            show(msg, iconName = 'check') {
+                el.innerHTML = `${icon(iconName, 'toast__icon')}<span>${escapeHtml(msg)}</span>`;
+                el.classList.add('is-show');
+                clearTimeout(timer);
+                timer = setTimeout(() => el.classList.remove('is-show'), 2600);
+            }
+        };
+    })();
+
+    // ============================================================
+    // Dialogs: focus management, Escape, backdrop click, confirm()
+    // ============================================================
+
+    const Dialog = (() => {
+        const stack = [];
+        const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+        function open(el) {
+            if (stack.some(s => s.el === el)) return;
+            stack.push({ el, returnTo: document.activeElement });
+            el.hidden = false;
+            // Force a style flush so the opening transition runs without depending on
+            // requestAnimationFrame (which never fires in background tabs).
+            void el.offsetWidth;
+            el.classList.add('is-open');
+            const target = $('[autofocus]', el) || $('.dialog', el);
+            if (target) {
+                if (!target.hasAttribute('tabindex') && !target.matches(FOCUSABLE)) target.setAttribute('tabindex', '-1');
+                target.focus({ preventScroll: true });
+            }
         }
-    };
+
+        function close(el) {
+            const idx = stack.findIndex(s => s.el === el);
+            if (idx === -1) return;
+            const [{ returnTo }] = stack.splice(idx, 1);
+            el.classList.remove('is-open');
+            const finish = () => { if (!el.classList.contains('is-open')) el.hidden = true; };
+            if (REDUCED_MOTION.matches) finish();
+            else setTimeout(finish, 260);
+            if (returnTo && document.contains(returnTo)) returnTo.focus({ preventScroll: true });
+        }
+
+        const top = () => stack[stack.length - 1];
+
+        document.addEventListener('keydown', e => {
+            const current = top();
+            if (!current) return;
+            if (e.key === 'Escape') {
+                // A dialog owns Escape: never let it also close the place detail underneath
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (current.el.classList.contains('overlay--blocking')) return;
+                current.el.dispatchEvent(new CustomEvent('dialog:dismiss'));
+                close(current.el);
+            } else if (e.key === 'Tab') {
+                const items = $$(FOCUSABLE, current.el).filter(n => n.offsetParent !== null);
+                if (!items.length) return;
+                const first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+
+        $$('.overlay').forEach(el => {
+            el.addEventListener('click', e => {
+                if (e.target === el && !el.classList.contains('overlay--blocking')) {
+                    el.dispatchEvent(new CustomEvent('dialog:dismiss'));
+                    close(el);
+                }
+            });
+        });
+
+        function confirm({ title, text, okLabel }) {
+            const el = $('#confirm-overlay');
+            $('#confirm-title').textContent = title;
+            $('#confirm-text').textContent = text || '';
+            $('#confirm-ok').textContent = okLabel;
+            return new Promise(resolve => {
+                const done = result => {
+                    $('#confirm-ok').onclick = null;
+                    $('#confirm-cancel').onclick = null;
+                    el.removeEventListener('dialog:dismiss', onDismiss);
+                    close(el);
+                    resolve(result);
+                };
+                const onDismiss = () => resolve(false);
+                $('#confirm-ok').onclick = () => done(true);
+                $('#confirm-cancel').onclick = () => done(false);
+                el.addEventListener('dialog:dismiss', onDismiss, { once: true });
+                open(el);
+                setTimeout(() => $('#confirm-cancel').focus(), 30);
+            });
+        }
+
+        return { open, close, confirm, isOpen: el => stack.some(s => s.el === el) };
+    })();
 
     // ============================================================
-    // Map module
+    // Performance tier (blur & animation budget for weak devices)
     // ============================================================
 
-    const tileLayers = {
-        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 20, attribution: '&copy; CartoDB &copy; OpenStreetMap'
-        }),
-        light: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            maxZoom: 20, attribution: '&copy; CartoDB &copy; OpenStreetMap'
-        })
-    };
+    (function detectPerformance() {
+        const cores = navigator.hardwareConcurrency || 4;
+        const ram = navigator.deviceMemory || 4;
+        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        const tier = (cores <= 2 || ram <= 2 || (isMobile && ram <= 3)) ? 'low' : 'normal';
+        document.documentElement.classList.add('perf-' + tier);
+    })();
+
+    // ============================================================
+    // Map
+    // ============================================================
 
     const map = L.map('map', {
-        zoomControl: true,
+        zoomControl: false,
         zoomSnap: 0.5,
-        attributionControl: true
-    }).setView(TASHKENT_CENTER, DEFAULT_ZOOM);
+        attributionControl: true,
+        minZoom: 10,
+        maxZoom: VC.TILES.options.maxZoom
+    }).setView(VC.TASHKENT_CENTER, 13);
 
-    map.zoomControl.setPosition('bottomright');
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    function applyTheme(theme) {
-        const isDark = theme === 'dark';
-        document.body.classList.toggle('light-mode', !isDark);
-        if (isDark) {
-            map.removeLayer(tileLayers.light);
-            tileLayers.dark.addTo(map);
-        } else {
-            map.removeLayer(tileLayers.dark);
-            tileLayers.light.addTo(map);
-        }
-        $$('.js-theme-toggle [data-lucide]').forEach(icon => {
-            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-        });
-        refreshIcons();
-        // Update profile toggle
-        const profToggle = $('#theme-toggle-profile');
-        if (profToggle) profToggle.classList.toggle('is-active', isDark);
+    let basemap = null;
+    function setBasemap(theme) {
+        if (basemap) map.removeLayer(basemap);
+        basemap = VC.createBasemap(L, theme).addTo(map);
     }
 
-    // Init theme (tiles, body class and toggle icons in one place)
-    applyTheme(state.theme);
+    /** The part of the map not covered by the top bar, panels, sheets or floating controls. */
+    function visibleMapRect() {
+        const size = map.getSize();
+        let left = 0, right = size.x, top = $('.filters').getBoundingClientRect().bottom, bottom = size.y;
+        if (isCompact()) {
+            // Use the sheet's target state (it may still be animating)
+            const sheet = $$('.panel').find(p => p.dataset.sheet !== 'closed');
+            if (!sheet) bottom = $('.tabbar').getBoundingClientRect().top;
+            else if (sheet.dataset.sheet === 'peek') bottom = size.y - Math.min(window.innerHeight * 0.46, 380);
+            else bottom = top + (size.y - top) * 0.3;
+            right = size.x - $('.control-group').getBoundingClientRect().width - 16;
+        } else {
+            const lp = $('#panel-left'), rp = $('#panel-right');
+            if (!lp.classList.contains('is-collapsed')) left = lp.getBoundingClientRect().right;
+            if (!rp.classList.contains('is-collapsed')) right = rp.getBoundingClientRect().left;
+        }
+        return { left, right, top, bottom, size };
+    }
 
-    // ============================================================
-    // Markers
-    // ============================================================
+    /** Fly so the target sits in the middle of the visible part of the map. */
+    function flyToVisible(latlng, zoom = 16) {
+        const { left, right, top, bottom, size } = visibleMapRect();
+        const offset = L.point((left + right) / 2 - size.x / 2, (top + bottom) / 2 - size.y / 2);
+        const targetPoint = map.project(latlng, zoom).subtract(offset);
+        const center = map.unproject(targetPoint, zoom);
+        map.flyTo(center, zoom, { duration: REDUCED_MOTION.matches ? 0 : 0.8 });
+    }
 
-    function createMarkerIcon(status, isHot, justVoted) {
-        const svg = status === 'event' ? ICONS.star
-            : status === 'dead' ? ICONS.skull
-                : status === 'mid' ? ICONS.meh
-                    : ICONS.flame;
-        const classes = [
-            'marker__inner',
-            `marker--${status}`,
-            isHot ? 'marker--hot' : '',
-            justVoted ? 'marker--just-voted' : ''
-        ].filter(Boolean).join(' ');
+    /** Popup whose auto-pan keeps it clear of the floating UI around the map. */
+    const SmartPopup = L.Popup.extend({
+        _adjustPan() {
+            const { left, right, top, bottom, size } = visibleMapRect();
+            this.options.autoPanPaddingTopLeft = L.point(left + 8, top + 8);
+            this.options.autoPanPaddingBottomRight = L.point(size.x - right + 8, size.y - bottom + 8);
+            return L.Popup.prototype._adjustPan.apply(this, arguments);
+        }
+    });
 
+    // ---------- Place markers ----------
+
+    const PIN_GLYPH = { fire: 'flame', mid: 'meh', dead: 'skull', event: 'sparkles' };
+
+    function pinIcon(place, { pop = false } = {}) {
+        const status = VC.getStatus(place);
+        const hot = status === 'fire' && place.fire >= 10;
+        const selected = state.current && placeKey(state.current) === placeKey(place);
+        const cls = ['pin', `pin--${status}`, hot && 'pin--hot', pop && 'pin--pop', selected && 'pin--selected'].filter(Boolean).join(' ');
         return L.divIcon({
-            html: `<div class="${classes}"><div class="marker__bg"></div>${svg}<div class="marker__ripple"></div></div>`,
-            className: 'marker',
+            html: `<div class="${cls}">${icon(PIN_GLYPH[status])}</div>`,
+            className: 'pin-wrap',
             iconSize: [36, 36],
             iconAnchor: [18, 18]
         });
     }
 
+    const cluster = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        // Cluster split animations race with map.flyTo (markercluster ignores
+        // moveend while animating), which left the selected pin unrendered.
+        animate: false,
+        maxClusterRadius: 46,
+        spiderfyOnMaxZoom: true,
+        disableClusteringAtZoom: 16,
+        iconCreateFunction: c => L.divIcon({
+            html: `<div class="cluster"><span>${c.getChildCount()}</span></div>`,
+            className: 'cluster-wrap',
+            iconSize: [40, 40]
+        })
+    });
+    map.addLayer(cluster);
+    const markers = new Map();
+
     function renderMarkers() {
-        // Init cluster if not exists
-        if (!state.markerCluster) {
-            state.markerCluster = L.markerClusterGroup({
-                showCoverageOnHover: false,
-                maxClusterRadius: 50,
-                spiderfyOnMaxZoom: true,
-                disableClusteringAtZoom: 16
+        cluster.clearLayers();
+        markers.clear();
+        allPlaces().filter(matchesFilter).forEach(place => {
+            const marker = L.marker(place.coords, {
+                icon: pinIcon(place),
+                title: place.name,
+                alt: place.name,
+                riseOnHover: true,
+                keyboard: true
             });
-            map.addLayer(state.markerCluster);
-        }
-
-        // Clear existing
-        state.markerCluster.clearLayers();
-        state.markers.clear();
-
-        const all = [...state.places, ...state.events];
-        const filtered = state.activeFilter === 'all'
-            ? all
-            : all.filter(p => p.category === state.activeFilter);
-
-        filtered.forEach(place => {
-            const status = getStatus(place);
-            const isHot = status === 'fire' && place.fire >= 10;
-            const marker = L.marker(place.coords, { icon: createMarkerIcon(status, isHot, false) });
-            
-            marker.on('click', e => {
-                L.DomEvent.stopPropagation(e);
-                showPlace(place);
-            });
-            
-            state.markerCluster.addLayer(marker);
-            state.markers.set(placeKey(place), marker);
+            marker.on('click', () => selectPlace(place, { fly: false }));
+            cluster.addLayer(marker);
+            markers.set(placeKey(place), marker);
         });
     }
 
-    function flashMarker(place) {
-        const marker = state.markers.get(placeKey(place));
-        if (!marker) return;
-        const status = getStatus(place);
-        const isHot = status === 'fire' && place.fire >= 10;
-        marker.setIcon(createMarkerIcon(status, isHot, true));
-        setTimeout(() => {
-            marker.setIcon(createMarkerIcon(status, isHot, false));
-        }, 800);
+    function refreshMarker(place, opts) {
+        const m = place && markers.get(placeKey(place));
+        if (m) m.setIcon(pinIcon(place, opts));
+    }
+
+    // ---------- Current location ----------
+
+    let locationMarker = null;
+    function locate() {
+        if (!navigator.geolocation) {
+            Toast.show(t('toast_loc_error'), 'triangle-alert');
+            return;
+        }
+        Toast.show(t('toast_loc_finding'), 'map-pin');
+        navigator.geolocation.getCurrentPosition(pos => {
+            const latlng = [pos.coords.latitude, pos.coords.longitude];
+            state.userLocation = latlng;
+            if (!locationMarker) {
+                locationMarker = L.marker(latlng, {
+                    icon: L.divIcon({ html: '<div class="me-dot"></div>', className: 'me-wrap', iconSize: [22, 22], iconAnchor: [11, 11] }),
+                    keyboard: false,
+                    interactive: false,
+                    zIndexOffset: 1000
+                }).addTo(map);
+            } else {
+                locationMarker.setLatLng(latlng);
+            }
+            flyToVisible(latlng, 16);
+            Toast.show(t('toast_loc_success'), 'map-pin');
+        }, err => {
+            Toast.show(err && err.code === 1 ? t('toast_loc_denied') : t('toast_loc_error'), 'triangle-alert');
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     }
 
     // ============================================================
-    // Right panel: views
+    // Theme
+    // ============================================================
+
+    function applyTheme(theme) {
+        state.theme = theme;
+        VC.applyThemeAttr(theme);
+        setBasemap(theme);
+        const sw = $('#theme-toggle-profile');
+        if (sw) sw.setAttribute('aria-checked', String(theme === 'dark'));
+    }
+
+    function toggleTheme() {
+        const next = state.theme === 'dark' ? 'light' : 'dark';
+        VC.writeString(KEYS.theme, next);
+        applyTheme(next);
+        if (!$('#register-overlay').hidden) GoogleAuth.mount();
+        Toast.show(t(next === 'dark' ? 'theme_dark_on' : 'theme_light_on'), next === 'dark' ? 'moon' : 'sun');
+    }
+
+    // ============================================================
+    // Panels (desktop) and bottom sheets (compact)
+    // ============================================================
+
+    const panels = { left: $('#panel-left'), right: $('#panel-right') };
+
+    function setSheet(panel, mode) {
+        panel.dataset.sheet = mode;
+        panel.style.transform = '';
+        syncPanelAccessibility();
+        syncTabs();
+    }
+
+    function openSheet(which, mode = 'full') {
+        const other = which === 'left' ? panels.right : panels.left;
+        if (other.dataset.sheet !== 'closed') setSheet(other, 'closed');
+        setSheet(panels[which], mode);
+        if (mode === 'full') panels[which].scrollTop = 0;
+    }
+
+    function closeSheets() {
+        Object.values(panels).forEach(p => setSheet(p, 'closed'));
+    }
+
+    function syncTabs() {
+        const active = panels.left.dataset.sheet !== 'closed' ? 'pulse'
+            : panels.right.dataset.sheet !== 'closed' ? 'events' : 'map';
+        $$('.tab').forEach(tab => {
+            const on = tab.dataset.tab === active;
+            tab.classList.toggle('is-active', on);
+            if (on) tab.setAttribute('aria-current', 'page');
+            else tab.removeAttribute('aria-current');
+        });
+    }
+
+    function syncPanelAccessibility() {
+        Object.entries(panels).forEach(([side, panel]) => {
+            const hidden = isCompact() ? panel.dataset.sheet === 'closed' : panel.classList.contains('is-collapsed');
+            panel.inert = hidden;
+            const toggle = $('#toggle-' + side);
+            if (toggle) toggle.setAttribute('aria-expanded', String(!panel.classList.contains('is-collapsed')));
+        });
+    }
+
+    function toggleDesktopPanel(side) {
+        panels[side].classList.toggle('is-collapsed');
+        syncPanelAccessibility();
+    }
+
+    COMPACT_QUERY.addEventListener('change', () => {
+        Object.values(panels).forEach(p => {
+            p.classList.remove('is-collapsed');
+            p.style.transform = '';
+            p.dataset.sheet = 'closed';
+        });
+        if (isCompact() && state.current) setSheet(panels.right, 'peek');
+        syncPanelAccessibility();
+        syncTabs();
+        map.invalidateSize();
+    });
+
+    /** Drag-to-snap bottom sheets (closed / peek / full). */
+    function attachSheetDrag(panel) {
+        let tracking = false, dragging = false, fromHandle = false;
+        let startY = 0, base = 0, lastY = 0, lastT = 0, velocity = 0, currentY = 0;
+
+        const peekPx = () => Math.min(window.innerHeight * 0.46, 380);
+        const offsetFor = mode => mode === 'full' ? 0 : mode === 'peek' ? panel.offsetHeight - peekPx() : panel.offsetHeight;
+
+        panel.addEventListener('touchstart', e => {
+            if (!isCompact() || panel.dataset.sheet === 'closed' || e.touches.length !== 1) return;
+            const y = e.touches[0].clientY;
+            fromHandle = y - panel.getBoundingClientRect().top < 48;
+            if (panel.dataset.sheet === 'full' && !fromHandle && panel.scrollTop > 0) return;
+            tracking = true;
+            dragging = false;
+            startY = lastY = currentY = y;
+            lastT = performance.now();
+            velocity = 0;
+            base = offsetFor(panel.dataset.sheet);
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', e => {
+            if (!tracking) return;
+            const y = e.touches[0].clientY;
+            const dy = y - startY;
+            if (!dragging) {
+                if (Math.abs(dy) < 6) return;
+                // In full mode, an upward swipe inside content scrolls the content
+                if (panel.dataset.sheet === 'full' && !fromHandle && dy < 0) { tracking = false; return; }
+                dragging = true;
+                panel.classList.add('is-dragging');
+            }
+            if (e.cancelable) e.preventDefault();
+            const now = performance.now();
+            velocity = (y - lastY) / Math.max(1, now - lastT);
+            lastY = y; lastT = now; currentY = y;
+            let offset = base + dy;
+            if (offset < 0) offset *= 0.2;
+            panel.style.transform = `translate3d(0, ${offset}px, 0)`;
+        }, { passive: false });
+
+        const end = () => {
+            if (!tracking) return;
+            tracking = false;
+            if (!dragging) return;
+            dragging = false;
+            panel.classList.remove('is-dragging');
+            const projected = base + (currentY - startY) + velocity * 180;
+            const options = ['full', 'peek', 'closed'];
+            const target = options.reduce((best, m) =>
+                Math.abs(offsetFor(m) - projected) < Math.abs(offsetFor(best) - projected) ? m : best, 'full');
+            setSheet(panel, target);
+            if (target === 'closed' && panel === panels.right && state.current) showDefaultView();
+        };
+        panel.addEventListener('touchend', end);
+        panel.addEventListener('touchcancel', end);
+    }
+
+    // ============================================================
+    // Right panel: default view and place detail
     // ============================================================
 
     function showDefaultView() {
+        const prev = state.current;
+        state.current = null;
         $('#view-default').hidden = false;
         $('#view-detail').hidden = true;
-        state.currentPlace = null;
+        refreshMarker(prev);
+        updateUrl(null);
     }
 
-    // Уровни считаются из реальных действий пользователя
-    const RANK_STEPS = [
-        { min: 0, key: 'rank_1' },
-        { min: 5, key: 'rank_2' },
-        { min: 15, key: 'rank_3' },
-        { min: 30, key: 'rank_4' }
-    ];
-
-    function getLevelInfo(votes) {
-        let idx = 0;
-        for (let i = 0; i < RANK_STEPS.length; i++) {
-            if (votes >= RANK_STEPS[i].min) idx = i;
-        }
-        const next = RANK_STEPS[idx + 1] || null;
-        return {
-            level: idx + 1,
-            rankKey: RANK_STEPS[idx].key,
-            next,
-            toNext: next ? next.min - votes : 0,
-            progress: next ? (votes - RANK_STEPS[idx].min) / (next.min - RANK_STEPS[idx].min) : 1
-        };
-    }
-
-    function showProfile() {
-        const overlay = $('#profile-overlay');
-        overlay.hidden = false;
-
-        // Update user info in profile
-        if (state.user) {
-            $('#user-name').textContent = state.user.name;
-            $('#user-avatar-big').src = state.user.avatar;
-            $$('.profile-btn__img').forEach(img => img.src = state.user.avatar);
-        }
-
-        // Update stats
-        const myVotes = state.myVotes || [];
-        $('#stat-votes').textContent = myVotes.length;
-        $('#stat-places').textContent = [...new Set(myVotes.map(v => v.placeId))].length;
-
-        // Уровень, ранг и прогресс — из реальной истории голосов
-        const level = getLevelInfo(myVotes.length);
-        const levelEl = $('#stat-level');
-        if (levelEl) levelEl.textContent = level.level;
-        const rankEl = $('#user-rank');
-        if (rankEl) rankEl.textContent = i18n.t(level.rankKey);
-        const fillEl = $('#level-fill');
-        if (fillEl) fillEl.style.width = Math.round(level.progress * 100) + '%';
-        const hintEl = $('#level-hint');
-        if (hintEl) {
-            hintEl.textContent = level.next
-                ? `${myVotes.length}/${level.next.min} · ${i18n.t('level_hint')}`
-                : i18n.t('level_max');
-        }
-
-        // Дата регистрации
-        const sinceEl = $('#user-since');
-        if (sinceEl) {
-            if (state.user && state.user.regDate) {
-                const locale = state.lang === 'en' ? 'en-US' : state.lang === 'uz' ? 'uz-UZ' : 'ru-RU';
-                const date = new Date(state.user.regDate).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-                sinceEl.textContent = `${i18n.t('member_since')} ${date}`;
-            } else {
-                sinceEl.textContent = '';
-            }
-        }
-
-        // Update active language button
-        $$('.js-lang-btn').forEach(btn => {
-            btn.classList.toggle('is-active', btn.dataset.lang === state.lang);
-        });
-
-        const notifToggle = $('#notif-toggle-profile');
-        if (notifToggle && state.user) {
-            notifToggle.classList.toggle('is-active', !!state.user.notificationsEnabled);
-        }
-
-        refreshIcons();
-    }
-
-    function closeProfile() {
-        $('#profile-overlay').hidden = true;
-        $('#profile-view-mode').hidden = false;
-        $('#profile-edit-mode').hidden = true;
-    }
-
-    // Close profile by clicking outside the content box
-    $('#profile-overlay').addEventListener('click', (e) => {
-        if (e.target.id === 'profile-overlay') closeProfile();
-    });
-
-    $('#profile-close-btn').addEventListener('click', closeProfile);
-
-    function showPlace(place) {
-        state.currentPlace = place;
-        const status = getStatus(place);
-        const crowd = getCrowdedness(place);
-        const fresh = getFreshness(place.lastUpdate);
-        const cat = CATEGORY_META[place.category] || { icon: 'map-pin' };
-
-        const html = `
-            <div class="place__hero" id="place-hero"></div>
-
-            <div class="place__title-row">
-                <div class="place__title">
-                    <h2 class="place__name">${escapeHtml(place.name)}</h2>
-                    <span class="place__cat">
-                        <i data-lucide="${cat.icon}"></i>
-                        <span data-i18n="cat_${place.category === 'Развлечения' ? 'fun' : place.category === 'Еда' ? 'food' : place.category === 'Парк' ? 'park' : place.category === 'Культура' ? 'culture' : 'shop'}">${escapeHtml(place.category || 'Место')}</span>
-                    </span>
-                </div>
-            </div>
-
-            ${place.description ? `<p class="place__desc">${escapeHtml(place.description)}</p>` : ''}
-
-            <div class="freshness ${fresh.cls}">
-                <i data-lucide="clock"></i>
-                <span>${fresh.text}</span>
-            </div>
-
-            <div>
-                <div class="section-title" data-i18n="how_is_it">Как тут сейчас?</div>
-                <div class="counters">
-                    <div class="counter counter--fire">
-                        <i data-lucide="flame"></i>
-                        <div class="counter__value">${place.fire || 0}</div>
-                        <div class="counter__label" data-i18n="vibe_fire">Огонь</div>
-                    </div>
-                    <div class="counter counter--dead">
-                        <i data-lucide="skull"></i>
-                        <div class="counter__value">${place.dead || 0}</div>
-                        <div class="counter__label" data-i18n="vibe_dead">Глухо</div>
-                    </div>
-                    <div class="counter counter--cry">
-                        <i data-lucide="frown"></i>
-                        <div class="counter__value">${place.crying || 0}</div>
-                        <div class="counter__label" data-i18n="vibe_cry">Скучно</div>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <div class="section-title" data-i18n="crowdedness">Загруженность</div>
-                <div class="crowd-row">
-                    <i data-lucide="users"></i>
-                    <span data-i18n="current_occupancy">Сейчас здесь</span>
-                    <span class="crowd-row__num">${crowd.estimate} ${i18n.t('people_suffix')}</span>
-                </div>
-                <div class="crowd-bar">
-                    <div class="crowd-bar__fill" style="width: ${crowd.percent}%"></div>
-                </div>
-            </div>
-
-            <div>
-                <div class="section-title" data-i18n="your_vote">Твой голос</div>
-                <div class="votes">
-                    <button class="vote vote--fire ${place.myVibe === '🔥' ? 'is-active' : ''}" data-vibe="🔥">
-                        <i data-lucide="flame"></i>
-                        <span data-i18n="vibe_fire">Кайф</span>
-                    </button>
-                    <button class="vote vote--dead ${place.myVibe === '💀' ? 'is-active' : ''}" data-vibe="💀">
-                        <i data-lucide="skull"></i>
-                        <span data-i18n="vibe_dead">Глухо</span>
-                    </button>
-                    <button class="vote vote--cry ${place.myVibe === '😭' ? 'is-active' : ''}" data-vibe="😭">
-                        <i data-lucide="frown"></i>
-                        <span data-i18n="vibe_cry">Скучно</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="chat">
-                <div class="section-title" data-i18n="chat_title">${escapeHtml(i18n.t('chat_title'))}</div>
-                <div class="chat__messages" id="chat-messages"></div>
-                <form class="chat__form" id="chat-form">
-                    <input type="text" class="chat__input" id="chat-input" maxlength="200"
-                        placeholder="${escapeHtml(i18n.t('chat_placeholder'))}" autocomplete="off">
-                    <button type="submit" class="chat__send" aria-label="Send">
-                        <i data-lucide="send"></i>
-                    </button>
-                </form>
-                <p class="chat__note">${escapeHtml(i18n.t('chat_note'))}</p>
-            </div>
-
-            <div style="margin-top: 8px; display: flex; gap: 10px;">
-                <button class="btn btn--taxi" style="flex: 1.2;" id="taxi-btn">
-                    <span class="btn--taxi__emoji">🚕</span> <span data-i18n="taxi_btn">Такси сюда</span>
-                </button>
-                <button class="btn btn--secondary" style="flex: 1;" id="share-btn">
-                    <i data-lucide="share-2"></i> <span data-i18n="share">Поделиться</span>
-                </button>
-            </div>
-        `;
-
-        $('#place-content').innerHTML = html;
+    function selectPlace(place, { fly = true } = {}) {
+        const prev = state.current;
+        state.current = place;
+        refreshMarker(prev);
+        refreshMarker(place);
+        renderDetail();
         $('#view-default').hidden = true;
         $('#view-detail').hidden = false;
-
-        // Render hero
-        Images.renderHero(place, $('#place-hero'));
-        // Status badge inside hero
-        const heroStatus = $('#hero-status');
-        if (heroStatus) {
-            heroStatus.innerHTML = `<span class="status status--${status}">${getStatusLabel(status)}</span>`;
+        if (isCompact()) {
+            openSheet('right', 'peek');
+        } else if (panels.right.classList.contains('is-collapsed')) {
+            toggleDesktopPanel('right');
         }
+        panels.right.scrollTop = 0;
+        if (fly) flyToVisible(place.coords, Math.max(map.getZoom(), 16));
+        updateUrl(place.name);
+    }
 
-        // Wire vote buttons
-        $$('.vote', $('#place-content')).forEach(btn => {
-            btn.addEventListener('click', () => handleVote(btn.dataset.vibe));
-        });
+    function updateUrl(placeName) {
+        try {
+            const url = new URL(window.location.href);
+            if (placeName) url.searchParams.set('place', placeName);
+            else url.searchParams.delete('place');
+            history.replaceState(null, '', url);
+        } catch { /* file:// or sandboxed iframe */ }
+    }
 
-        // Wire chat
+    function placeUrl(place) {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('place', place.name);
+        return url.href;
+    }
+
+    function taxiUrl(place) {
+        const [lat, lon] = place.coords;
+        // Official Yandex Go deeplink: opens the app on mobile, the website on desktop
+        return `https://3.redirect.appmetrica.yandex.com/route?end-lat=${lat}&end-lon=${lon}&ref=vibecity&appmetrica_tracking_id=1178268795219780156`;
+    }
+
+    function heroHtml(place) {
+        const meta = categoryMeta(place.category);
+        const url = safeUrl(place.image);
+        const status = VC.getStatus(place);
+        return `
+            <div class="place__hero" style="--cat:${meta.color}">
+                <div class="place__hero-fallback" aria-hidden="true">${icon(meta.icon)}</div>
+                ${url ? `<img class="place__hero-img" src="${escapeHtml(url)}" alt="" decoding="async">` : ''}
+                <span class="status status--${status}">${icon(PIN_GLYPH[status])}${escapeHtml(t('status_' + status))}</span>
+            </div>`;
+    }
+
+    function renderDetail() {
+        const place = state.current;
+        if (!place) return;
+        const meta = categoryMeta(place.category);
+        const crowd = VC.getCrowdedness(place);
+        const fresh = freshness(place.lastUpdate);
+
+        const counters = Object.entries(VIBE_META).map(([vibe, v]) => `
+            <div class="vibe-count vibe-count--${v.key}">
+                ${icon(v.icon)}
+                <span class="vibe-count__value">${fmtNumber(place[v.field] || 0)}</span>
+                <span class="vibe-count__label">${escapeHtml(t(v.labelKey))}</span>
+            </div>`).join('');
+
+        const votes = Object.entries(VIBE_META).map(([vibe, v]) => {
+            const active = place.myVibe === vibe;
+            return `
+            <button class="vote vote--${v.key}${active ? ' is-active' : ''}" type="button" data-vibe="${vibe}" aria-pressed="${active}">
+                ${icon(v.icon)}<span>${escapeHtml(t(v.labelKey))}</span>
+            </button>`;
+        }).join('');
+
+        $('#place-content').innerHTML = `
+            ${heroHtml(place)}
+            <header class="place__header">
+                <h2 class="place__name">${escapeHtml(place.name)}</h2>
+                <p class="place__meta">
+                    <span class="place__cat" style="color:${meta.color}">${icon(meta.icon)}${escapeHtml(place.isEvent ? t('local_event') : catLabel(place.category))}</span>
+                    <span class="place__fresh ${fresh.cls}">${icon('clock')}${escapeHtml(fresh.text)}</span>
+                </p>
+            </header>
+            ${place.description ? `<p class="place__desc">${escapeHtml(place.description)}</p>` : ''}
+
+            <div class="place__actions">
+                <a class="btn btn--primary" href="${escapeHtml(taxiUrl(place))}" target="_blank" rel="noopener">${icon('car-taxi-front')}<span>${escapeHtml(t('taxi_btn'))}</span></a>
+                <button class="btn btn--secondary" type="button" data-action="share">${icon('share')}<span>${escapeHtml(t('share'))}</span></button>
+            </div>
+
+            <section class="place__section">
+                <h3 class="group-title">${escapeHtml(t('how_is_it'))}</h3>
+                <div class="vibe-counts">${counters}</div>
+            </section>
+
+            <section class="place__section">
+                <h3 class="group-title">${escapeHtml(t('your_vote'))}</h3>
+                <div class="votes" role="group" aria-label="${escapeHtml(t('your_vote'))}">${votes}</div>
+                <p class="hint">${escapeHtml(t('vote_hint'))}</p>
+            </section>
+
+            <section class="place__section">
+                <h3 class="group-title">${escapeHtml(t('crowdedness'))}</h3>
+                <div class="group">
+                    <div class="crowd">
+                        <span class="crowd__label">${icon('users')}${escapeHtml(t('current_occupancy'))}</span>
+                        <strong class="crowd__value">${escapeHtml(crowd.estimate)} ${escapeHtml(t('people_suffix'))}</strong>
+                    </div>
+                    <div class="meter meter--fire" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${crowd.percent}" aria-label="${escapeHtml(t('crowdedness'))}">
+                        <div class="meter__fill" style="width:${crowd.percent}%"></div>
+                    </div>
+                    <p class="hint">${escapeHtml(t('crowd_note'))}</p>
+                </div>
+            </section>
+
+            <section class="place__section chat">
+                <h3 class="group-title">${escapeHtml(t('chat_title'))}</h3>
+                <div class="chat__messages" id="chat-messages" aria-live="polite"></div>
+                <form class="chat__form" id="chat-form">
+                    <input type="text" class="chat__input" id="chat-input" maxlength="${Chat.MAX_LEN}" autocomplete="off"
+                        placeholder="${escapeHtml(t('chat_placeholder'))}" aria-label="${escapeHtml(t('chat_placeholder'))}">
+                    <button type="submit" class="chat__send" aria-label="${escapeHtml(t('chat_send'))}">${icon('arrow-up')}</button>
+                </form>
+                <p class="hint">${escapeHtml(t('chat_note'))}</p>
+            </section>`;
+
+        const img = $('.place__hero-img', $('#place-content'));
+        if (img) {
+            const reveal = () => img.classList.add('is-loaded');
+            if (img.complete && img.naturalWidth) reveal();
+            img.addEventListener('load', reveal, { once: true });
+            img.addEventListener('error', () => img.remove(), { once: true });
+        }
         Chat.render(place);
-        const chatForm = $('#chat-form');
-        if (chatForm) {
-            chatForm.addEventListener('submit', e => {
-                e.preventDefault();
-                const inp = $('#chat-input');
-                if (inp && Chat.send(place, inp.value)) inp.value = '';
-            });
+    }
+
+    // Detail interactions (event delegation — bound once)
+    $('#place-content').addEventListener('click', e => {
+        const voteBtn = e.target.closest('[data-vibe]');
+        if (voteBtn) { handleVote(voteBtn.dataset.vibe); return; }
+        if (e.target.closest('[data-action="share"]') && state.current) sharePlace(state.current);
+    });
+
+    $('#place-content').addEventListener('submit', e => {
+        if (e.target.id !== 'chat-form' || !state.current) return;
+        e.preventDefault();
+        const input = $('#chat-input');
+        if (Chat.send(state.current, input.value)) input.value = '';
+    });
+
+    async function sharePlace(place) {
+        const url = placeUrl(place);
+        if (navigator.share && isCompact()) {
+            try {
+                await navigator.share({ title: place.name, text: `${place.name} — VibeCity`, url });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
         }
-
-        // Wire taxi button: deeplink открывает приложение Yandex Go (или веб-версию)
-        const taxiBtn = $('#taxi-btn');
-        if (taxiBtn) {
-            taxiBtn.addEventListener('click', () => {
-                const [lat, lon] = place.coords;
-                // Универсальный deeplink Yandex Go: открывает приложение на мобильном, веб — на десктопе
-                const url = `https://3.redirect.appmetrica.yandex.com/route?end-lat=${lat}&end-lon=${lon}&appmetrica_tracking_id=1178268795219780156&ref=vibecity`;
-                window.open(url, '_blank', 'noopener');
-            });
-        }
-
-        // Wire share button
-        const shareBtn = $('#share-btn');
-        if (shareBtn) {
-            shareBtn.addEventListener('click', () => {
-                const url = window.location.href.split('?')[0] + `?place=${encodeURIComponent(place.name)}`;
-                navigator.clipboard.writeText(url).then(() => {
-                    Toast.show(i18n.t('toast_shared'), '🔗');
-                });
-            });
-        }
-
-        refreshIcons();
-
-        // Mobile: open right panel in peek state (30%)
-        if (window.innerWidth <= 768) {
-            $('#panel-right').classList.add('is-mobile-open', 'is-peek');
-            $('#panel-right').classList.remove('is-expanded');
-            $('#panel-left').classList.remove('is-mobile-open', 'is-peek', 'is-expanded');
-            updateMobileTabs('right');
+        try {
+            await navigator.clipboard.writeText(url);
+            Toast.show(t('toast_shared'), 'link');
+        } catch {
+            window.prompt(t('share'), url);
         }
     }
 
@@ -1212,136 +953,91 @@
     // ============================================================
 
     function handleVote(vibe) {
-        if (!state.currentPlace) return;
-        const place = state.currentPlace;
+        const place = state.current;
         const meta = VIBE_META[vibe];
-        if (!meta) return;
+        if (!place || !meta) return;
 
         if (place.myVibe === vibe) {
-            // Toggle off
             place[meta.field] = Math.max(0, (place[meta.field] || 0) - 1);
             place.myVibe = null;
         } else {
-            // Remove previous if any
             if (place.myVibe && VIBE_META[place.myVibe]) {
                 const prev = VIBE_META[place.myVibe];
                 place[prev.field] = Math.max(0, (place[prev.field] || 0) - 1);
             }
             place[meta.field] = (place[meta.field] || 0) + 1;
             place.myVibe = vibe;
-
-            // Add to feed
-            addFeedItem({
-                vibe, place: place.name, category: place.category, ts: Date.now()
-            });
+            addFeedItem({ vibe, place: place.name, category: place.category, ts: Date.now() });
         }
-
         place.lastUpdate = Date.now();
 
-        // Track personal history: one entry per place, removed on unvote
+        // Personal history: one entry per place, removed on un-vote
         state.myVotes = state.myVotes.filter(v => v.placeId !== place.name);
-        if (place.myVibe) {
-            state.myVotes.push({ placeId: place.name, vibe, ts: Date.now() });
-        }
-        localStorage.setItem('vibecity_my_votes', JSON.stringify(state.myVotes));
+        if (place.myVibe) state.myVotes.push({ placeId: place.name, vibe, ts: Date.now() });
+        persist.myVotes();
+        if (place.isEvent) persist.events(); else persist.places();
 
-        if (place.isEvent) Storage.saveEvents(state.events);
-        else Storage.savePlaces(state.places);
-
-        // Re-render everything affected
-        renderMarkers();
-        flashMarker(place);
-        showPlace(place);
+        refreshMarker(place, { pop: true });
+        setTimeout(() => refreshMarker(place), 700);
+        renderDetail();
         renderHotList();
         renderTopList();
         renderPulse();
-
-        Toast.show(place.myVibe ? `${i18n.t('toast_voted')} · ${i18n.t(meta.labelKey)}` : i18n.t('toast_unvoted'), vibe);
+        Toast.show(place.myVibe ? `${t('toast_voted')} · ${t(meta.labelKey)}` : t('toast_unvoted'), meta.icon);
     }
 
     // ============================================================
-    // Чат мест: локальное демо-хранилище + модерация (антимат, rate-limit)
-    // Структура готова к замене на Firebase/Supabase: load/save/send/render
+    // Place chat (local demo storage + moderation + rate limit)
     // ============================================================
 
     const Chat = {
         RATE_MS: 3000,
         MAX_LEN: 200,
         lastSent: 0,
-
-        key(place) {
-            return 'vibecity_chat:' + place.name;
-        },
+        key: place => KEYS.chatPrefix + place.name,
         load(place) {
-            try { return JSON.parse(localStorage.getItem(this.key(place)) || '[]'); }
-            catch { return []; }
+            const arr = VC.readJSON(this.key(place), []);
+            return Array.isArray(arr) ? arr.filter(m => m && typeof m.text === 'string') : [];
         },
-        save(place, msgs) {
-            localStorage.setItem(this.key(place), JSON.stringify(msgs.slice(-50)));
-        },
-
-        // Замена «маскировочных» символов на кириллицу для проверки
-        LOOKALIKES: {
-            '@': 'а', '0': 'о', '3': 'з', '1': 'и', '!': 'и', '$': 'с', '4': 'ч',
-            'a': 'а', 'b': 'б', 'c': 'с', 'e': 'е', 'k': 'к', 'm': 'м', 's': 'с',
-            'o': 'о', 'p': 'р', 't': 'т', 'x': 'х', 'y': 'у', 'u': 'у', 'n': 'п'
-        },
-        // Корни мата: слово = (приставка?) + корень
-        BAD_RU: /^(за|на|вы|до|от|пере|при|под|об|раз|рас|с|у|по|из|не)?(х[уy][йиеёя]|п[иe]зд|[её]б(ан|ат|ал|л[оаи]|ур|к|ыв|уч|ись?|ешь|ут|[её]т)|бл[яё](т|д)?$|бл[яё](т|д)|с[уy]к[аи]|с[уy]ч(к|ар)|м[уy]д(ак|ил|о)|г[ао]ндон|пид[оа]р|шлюх|з[ао]луп|др[оа]ч|мраз|чмо)/,
-        BAD_EN: /^(fuck|fck|fuk|shit|bitch|cunt|dick|asshole|whore|jalab|qanjiq|dalbayob|qotoq|haromi|pid[oa]r|pidr|suka|blya|mudak|xu[iy]|hu[iy]|pizd|zaeb|[ye]ban|gandon|dolbo)/,
-
-        censor(text) {
-            return text.split(/(\s+)/).map(tok => {
-                if (!tok.trim()) return tok;
-                const plain = tok.toLowerCase().replace(/[^a-zа-яё0-9@!$ʻ']/gi, '');
-                const cyr = plain.replace(/[a-z0-9@!$]/g, ch => this.LOOKALIKES[ch] || ch);
-                if (this.BAD_EN.test(plain) || this.BAD_RU.test(cyr)) return '✱✱✱';
-                return tok;
-            }).join('');
-        },
-
-        send(place, rawText) {
-            const text = rawText.trim().slice(0, this.MAX_LEN);
+        send(place, raw) {
+            const text = String(raw || '').trim().slice(0, this.MAX_LEN);
             if (!text) return false;
             const now = Date.now();
             if (now - this.lastSent < this.RATE_MS) {
-                Toast.show(i18n.t('chat_slow'), '⏳');
+                Toast.show(t('chat_slow'), 'hourglass');
                 return false;
             }
             this.lastSent = now;
             const msgs = this.load(place);
             msgs.push({
-                user: state.user ? state.user.name : i18n.t('feed_you'),
+                user: state.user ? state.user.name : t('feed_you'),
                 avatar: state.user ? state.user.avatar : null,
-                text: this.censor(text),
+                text: VC.censor(text),
                 ts: now
             });
-            this.save(place, msgs);
+            VC.writeJSON(this.key(place), msgs.slice(-50));
             this.render(place);
             return true;
         },
-
         render(place) {
             const box = $('#chat-messages');
             if (!box) return;
             const msgs = this.load(place);
-            if (msgs.length === 0) {
-                box.innerHTML = `<div class="chat__empty">${escapeHtml(i18n.t('chat_empty'))}</div>`;
+            if (!msgs.length) {
+                box.innerHTML = `<p class="chat__empty">${escapeHtml(t('chat_empty'))}</p>`;
                 return;
             }
-            box.innerHTML = msgs.map(m => `
-                <div class="chat-msg">
-                    ${m.avatar
-                        ? `<img class="chat-msg__avatar" src="${escapeHtml(m.avatar)}" alt="">`
-                        : '<div class="chat-msg__avatar chat-msg__avatar--empty">👤</div>'}
-                    <div class="chat-msg__body">
-                        <div class="chat-msg__head">
-                            <span class="chat-msg__name">${escapeHtml(m.user || '')}</span>
-                            <span class="chat-msg__time">${relativeTime(m.ts)}</span>
-                        </div>
-                        <div class="chat-msg__text">${escapeHtml(m.text)}</div>
+            box.innerHTML = msgs.map(m => {
+                const avatar = safeUrl(m.avatar) || (typeof m.avatar === 'string' && m.avatar.startsWith('data:image/') ? m.avatar : null);
+                return `
+                <div class="msg">
+                    ${avatar ? `<img class="msg__avatar" src="${escapeHtml(avatar)}" alt="">` : `<span class="msg__avatar msg__avatar--empty">${icon('user')}</span>`}
+                    <div class="msg__body">
+                        <div class="msg__head"><span class="msg__name">${escapeHtml(m.user || '')}</span><span class="msg__time">${escapeHtml(relativeTime(m.ts))}</span></div>
+                        <p class="msg__text">${escapeHtml(m.text)}</p>
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
             box.scrollTop = box.scrollHeight;
         }
     };
@@ -1350,62 +1046,48 @@
     // Activity feed
     // ============================================================
 
-    // Лента показывает только реальные записи: твои вайб-чеки и свежие события афиши
     function addFeedItem(item) {
-        // Один актуальный вайб-чек на место — без спама при переключении голоса
-        if (!item.type) {
-            state.feed = state.feed.filter(f => f.type || f.place !== item.place);
-        }
+        if (item.type !== 'event') state.feed = state.feed.filter(f => f.type === 'event' || f.place !== item.place);
         state.feed.unshift({ ...item, user: state.user ? state.user.name : null });
         state.feed = state.feed.slice(0, 30);
-        Storage.saveFeed(state.feed);
+        persist.feed();
         renderFeed();
+    }
+
+    function emptyState(iconName, title, hint = '') {
+        return `<div class="empty">${icon(iconName)}<p class="empty__title">${escapeHtml(title)}</p>${hint ? `<p class="empty__hint">${escapeHtml(hint)}</p>` : ''}</div>`;
     }
 
     function renderFeed() {
         const list = $('#feed');
-        if (!list) return;
-        if (state.feed.length === 0) {
-            list.innerHTML = `<div class="empty"><i data-lucide="zap-off"></i><p data-i18n="empty_feed">${i18n.t('empty_feed')}</p></div>`;
-            refreshIcons();
+        if (!state.feed.length) {
+            list.innerHTML = `<li>${emptyState('zap-off', t('empty_feed'), t('empty_feed_hint'))}</li>`;
             return;
         }
         list.innerHTML = state.feed.slice(0, 12).map(item => {
             if (item.type === 'event') {
-                return `
-                <li class="feed-item feed-item--event" data-url="${escapeHtml(item.url || '')}">
-                    <div class="feed-item__icon feed-item__icon--event">✨</div>
-                    <div class="feed-item__text">
-                        <strong>${i18n.t('feed_new_event')}</strong>: ${escapeHtml(item.title || '')}
-                        <div class="feed-item__time">${relativeTime(item.ts)}</div>
-                    </div>
-                </li>`;
+                const url = safeUrl(item.url);
+                const inner = `
+                    <span class="row-icon row-icon--event">${icon('sparkles')}</span>
+                    <span class="list-row__body">
+                        <span class="list-row__title"><strong>${escapeHtml(t('feed_new_event'))}:</strong> ${escapeHtml(item.title || '')}</span>
+                        <span class="list-row__sub">${escapeHtml(relativeTime(item.ts))}</span>
+                    </span>`;
+                return `<li>${url
+                    ? `<a class="list-row" href="${escapeHtml(url)}" target="_blank" rel="noopener">${inner}</a>`
+                    : `<div class="list-row">${inner}</div>`}</li>`;
             }
-            const meta = VIBE_META[item.vibe] || VIBE_META['🔥'];
-            const who = escapeHtml(item.user || item.anon || i18n.t('feed_you'));
+            const meta = VIBE_META[item.vibe];
+            const who = item.user || t('feed_you');
             return `
-                <li class="feed-item" data-place="${escapeHtml(item.place)}">
-                    <div class="feed-item__icon feed-item__icon--${meta.key}">${item.vibe}</div>
-                    <div class="feed-item__text">
-                        <strong>${who}</strong> ${i18n.t('feed_in')} <strong>${escapeHtml(item.place)}</strong>
-                        <div class="feed-item__time">${relativeTime(item.ts)}</div>
-                    </div>
-                </li>`;
+                <li><button class="list-row" type="button" data-place="${escapeHtml(item.place)}">
+                    <span class="row-icon row-icon--${meta.key}">${icon(meta.icon)}</span>
+                    <span class="list-row__body">
+                        <span class="list-row__title"><strong>${escapeHtml(who)}</strong> ${escapeHtml(t('feed_in'))} <strong>${escapeHtml(item.place)}</strong></span>
+                        <span class="list-row__sub">${escapeHtml(t(meta.labelKey))} · ${escapeHtml(relativeTime(item.ts))}</span>
+                    </span>
+                </button></li>`;
         }).join('');
-
-        $$('.feed-item', list).forEach(el => {
-            el.addEventListener('click', () => {
-                if (el.dataset.url) {
-                    window.open(el.dataset.url, '_blank', 'noopener');
-                    return;
-                }
-                const place = state.places.find(p => p.name === el.dataset.place);
-                if (place) {
-                    map.flyTo(place.coords, 16, { duration: 0.9 });
-                    showPlace(place);
-                }
-            });
-        });
     }
 
     // ============================================================
@@ -1413,501 +1095,496 @@
     // ============================================================
 
     function renderPulse() {
-        const totalVotes = state.places.reduce((s, p) => s + (p.fire || 0) + (p.dead || 0) + (p.crying || 0), 0);
+        const totalVotes = state.places.reduce((s, p) => s + VC.totalVotes(p), 0);
         const totalFire = state.places.reduce((s, p) => s + (p.fire || 0), 0);
-        const vibePercent = totalVotes > 0 ? Math.round((totalFire / totalVotes) * 100) : 0;
+        const vibe = totalVotes ? Math.round(totalFire / totalVotes * 100) : 0;
 
-        const eventsEl = $('#pulse-events');
-        const votesEl = $('#pulse-votes');
-        const vibeEl = $('#pulse-vibe');
-        const barEl = $('#vibe-bar');
+        $('#pulse-events').textContent = Afisha.loaded ? fmtNumber(Afisha.events.length + state.events.length) : '—';
+        $('#pulse-votes').textContent = fmtNumber(totalVotes);
+        $('#pulse-vibe').textContent = vibe + '%';
+        $('#vibe-bar').style.width = vibe + '%';
+        $('#vibe-meter').setAttribute('aria-valuenow', String(vibe));
 
-        if (eventsEl) eventsEl.textContent = Afisha.loaded ? String(Afisha.events.length) : '—';
-        if (votesEl) votesEl.textContent = fmtNumber(totalVotes);
-        if (vibeEl) vibeEl.textContent = vibePercent + '%';
-        if (barEl) barEl.style.width = vibePercent + '%';
-
-        const hotCount = $('#hot-count');
-        if (hotCount) {
-            const hot = state.places.filter(p => getStatus(p) === 'fire').length;
-            hotCount.innerHTML = `<i data-lucide="flame" style="width:10px;height:10px;"></i> ${hot}`;
-        }
+        const hot = state.places.filter(p => VC.getStatus(p) === 'fire').length;
+        const hotEl = $('#hot-count');
+        hotEl.hidden = hot === 0;
+        hotEl.innerHTML = `${icon('flame')}${hot}`;
     }
 
     // ============================================================
-    // Top list (left panel) — top 5 by fire
+    // Top list & hot list
     // ============================================================
+
+    const byFire = (a, b) => (b.fire || 0) - (a.fire || 0);
 
     function renderTopList() {
         const list = $('#top-list');
-        if (!list) return;
-        const filtered = state.activeFilter === 'all'
-            ? state.places
-            : state.places.filter(p => p.category === state.activeFilter);
-        const sorted = [...filtered].sort((a, b) => (b.fire || 0) - (a.fire || 0)).slice(0, 5);
-
-        if (sorted.length === 0) {
-            list.innerHTML = `<div class="empty"><i data-lucide="search-x"></i><p data-i18n="empty_search">${i18n.t('empty_search')}</p></div>`;
-            refreshIcons();
+        const top = state.places.filter(matchesFilter).sort(byFire).slice(0, 5);
+        if (!top.length) {
+            list.innerHTML = `<li>${emptyState('search-x', t('empty_filter'))}</li>`;
             return;
         }
-
-        list.innerHTML = sorted.map((p, i) => `
-            <li class="top-item" data-place="${escapeHtml(p.name)}">
-                <span class="top-item__rank">${i + 1}</span>
-                <div class="top-item__info">
-                    <div class="top-item__name">${escapeHtml(p.name)}</div>
-                    <div class="top-item__meta">${escapeHtml(p.category || '')}</div>
-                </div>
-                <span class="top-item__fire">
-                    <i data-lucide="flame"></i> ${p.fire || 0}
+        list.innerHTML = top.map((p, i) => `
+            <li><button class="list-row" type="button" data-place="${escapeHtml(p.name)}">
+                <span class="rank rank--${i + 1}">${i + 1}</span>
+                <span class="list-row__body">
+                    <span class="list-row__title">${escapeHtml(p.name)}</span>
+                    <span class="list-row__sub">${escapeHtml(catLabel(p.category))}</span>
                 </span>
-            </li>
-        `).join('');
-
-        $$('.top-item', list).forEach(el => {
-            el.addEventListener('click', () => {
-                const place = state.places.find(p => p.name === el.dataset.place);
-                if (place) {
-                    map.flyTo(place.coords, 16, { duration: 0.9 });
-                    showPlace(place);
-                }
-            });
-        });
-        refreshIcons();
+                <span class="fire-count">${icon('flame')}${fmtNumber(p.fire || 0)}</span>
+            </button></li>`).join('');
     }
-
-    // ============================================================
-    // Hot list (right panel) — full list with thumb
-    // ============================================================
 
     function renderHotList() {
         const list = $('#hot-list');
-        if (!list) return;
-        const filtered = state.activeFilter === 'all'
-            ? state.places
-            : state.places.filter(p => p.category === state.activeFilter);
-        const sorted = [...filtered].sort((a, b) => (b.fire || 0) - (a.fire || 0)).slice(0, 8);
-
-        if (sorted.length === 0) {
-            list.innerHTML = `<div class="empty"><i data-lucide="search-x"></i><p data-i18n="empty_search">${i18n.t('empty_search')}</p></div>`;
-            refreshIcons();
+        const hot = state.places.filter(matchesFilter).sort(byFire).slice(0, 8);
+        if (!hot.length) {
+            list.innerHTML = emptyState('search-x', t('empty_filter'));
             return;
         }
-
-        list.innerHTML = sorted.map(p => {
-            const cat = CATEGORY_META[p.category] || { icon: 'map-pin', color: 'var(--accent)', emoji: '📍' };
-            const thumb = Images.thumbFor(p);
+        list.innerHTML = hot.map(p => {
+            const meta = categoryMeta(p.category);
+            const url = safeUrl(p.image);
             return `
-                <div class="hot-item"
-                     data-place="${escapeHtml(p.name)}"
-                     style="background-image: ${thumb.fallback};">
-                    <div class="hot-item__gradient"></div>
-                    <div class="hot-item__content">
-                        <div class="hot-item__info">
-                            <div class="hot-item__name">${escapeHtml(p.name)}</div>
-                            <div class="hot-item__meta">
-                                <span class="hot-item__cat">
-                                    <i data-lucide="${cat.icon}" style="color:${cat.color};"></i>
-                                    ${i18n.t('cat_' + (p.category === 'Развлечения' ? 'fun' : p.category === 'Еда' ? 'food' : p.category === 'Парк' ? 'park' : p.category === 'Культура' ? 'culture' : 'shop'))}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="hot-item__fire">
-                            <i data-lucide="flame"></i> ${p.fire || 0}
-                        </div>
-                    </div>
-                </div>`;
+                <button class="hot-card" type="button" data-place="${escapeHtml(p.name)}" style="--cat:${meta.color}">
+                    <span class="hot-card__fallback" aria-hidden="true">${icon(meta.icon)}</span>
+                    ${url ? `<img class="hot-card__img" src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async">` : ''}
+                    <span class="hot-card__shade" aria-hidden="true"></span>
+                    <span class="hot-card__body">
+                        <span class="hot-card__name">${escapeHtml(p.name)}</span>
+                        <span class="hot-card__cat">${escapeHtml(catLabel(p.category))}</span>
+                    </span>
+                    <span class="hot-card__fire">${icon('flame')}${fmtNumber(p.fire || 0)}</span>
+                </button>`;
         }).join('');
-
-        // Lazy-swap gradient placeholder for the real photo once it loads
-        $$('.hot-item', list).forEach(el => {
-            const place = state.places.find(p => p.name === el.dataset.place);
-            if (!place) return;
-            const url = Images.primaryFor(place);
-            if (!url) return;
-
-            const img = new Image();
-            img.onload = () => {
-                el.style.backgroundImage = `url('${url}')`;
-                el.classList.add('is-loaded');
-            };
-            img.src = url;
-        });
-
-        $$('.hot-item', list).forEach(el => {
-            el.addEventListener('click', () => {
-                const place = state.places.find(p => p.name === el.dataset.place);
-                if (place) {
-                    map.flyTo(place.coords, 16, { duration: 0.9 });
-                    showPlace(place);
-                }
-            });
-        });
-        refreshIcons();
     }
 
-    // ============================================================
-    // Live events from Afisha.uz (data/afisha.json, обновляется GitHub Action'ом)
-    // ============================================================
+    // Broken photos fall back to the category tile; loaded photos fade in
+    $('#hot-list').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    $('#hot-list').addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('is-loaded'); }, true);
+    $('#events-list').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    $('#events-list').addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('is-loaded'); }, true);
 
-    const AFISHA_CACHE_KEY = 'vibecity_afisha_cache';
-    const AFISHA_SEEN_KEY = 'vibecity_afisha_seen';
+    // One delegated handler for every "open this place" row
+    ['#top-list', '#hot-list', '#feed', '#events-list'].forEach(sel => {
+        $(sel).addEventListener('click', e => {
+            const row = e.target.closest('[data-place]');
+            if (!row) return;
+            const place = findPlace(row.dataset.place);
+            if (place) selectPlace(place);
+        });
+    });
 
-    const AFISHA_META = {
-        concert: { icon: 'music', labelKey: 'afisha_concert', color: '#a855f7' },
-        theatre: { icon: 'drama', labelKey: 'afisha_theatre', color: '#38bdf8' },
-        exhibition: { icon: 'image', labelKey: 'afisha_exhibition', color: '#ec4899' },
-        city: { icon: 'building-2', labelKey: 'afisha_city', color: '#10b981' }
-    };
+    // ============================================================
+    // Events: local (admin) + live Afisha.uz
+    // ============================================================
 
     const Afisha = {
         events: [],
         updatedAt: null,
         loaded: false,
-        layer: null,
+        failed: false,
+        fromCache: false,
+        layer: L.layerGroup().addTo(map),
 
-        async init() {
-            renderEvents(); // показываем skeleton, пока грузится
+        async load() {
+            this.failed = false;
             try {
                 const res = await fetch('data/afisha.json', { cache: 'no-cache' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                this.apply(data);
-                localStorage.setItem(AFISHA_CACHE_KEY, JSON.stringify(data));
-            } catch (err) {
-                // оффлайн или файл ещё не сгенерирован — используем последний кэш
-                try { this.apply(JSON.parse(localStorage.getItem(AFISHA_CACHE_KEY))); } catch { /* ignore */ }
+                if (!this.apply(data)) throw new Error('Invalid afisha.json');
+                this.fromCache = false;
+                VC.writeJSON(KEYS.afishaCache, data);
+            } catch {
+                // Offline or file missing: fall back to the last good copy
+                this.fromCache = this.apply(VC.readJSON(KEYS.afishaCache, null));
+                this.failed = !this.fromCache;
             }
             this.loaded = true;
             this.pushNewToFeed();
             renderEvents();
-            this.renderMapMarkers();
             renderPulse();
+            this.renderMapMarkers();
         },
 
         apply(data) {
-            if (!data || !Array.isArray(data.events)) return;
-            this.events = data.events;
+            if (!data || !Array.isArray(data.events)) return false;
+            this.events = data.events
+                .filter(e => e && typeof e.title === 'string' && safeUrl(e.url))
+                .map(e => ({
+                    ...e,
+                    published: Number(e.published) || 0,
+                    venue: e.venue && VC.isValidCoords(e.venue.coords) ? e.venue : null
+                }));
             this.updatedAt = data.updatedAt ? Date.parse(data.updatedAt) : null;
+            return true;
         },
 
-        // Свежие события попадают в ленту активности как реальные записи
         pushNewToFeed() {
-            let seen;
-            try { seen = new Set(JSON.parse(localStorage.getItem(AFISHA_SEEN_KEY) || '[]')); }
-            catch { seen = new Set(); }
-            const isFirstRun = seen.size === 0;
+            const seenArr = VC.readJSON(KEYS.afishaSeen, []);
+            const seen = new Set(Array.isArray(seenArr) ? seenArr : []);
+            const firstRun = seen.size === 0;
+            const fresh = this.events.filter(e => !seen.has(e.id) && Date.now() - e.published < 48 * 3600000);
 
-            const fresh = this.events.filter(e =>
-                !seen.has(e.id) && Date.now() - e.published < 48 * 60 * 60 * 1000);
-
-            // На первом запуске не заваливаем ленту — только 3 самых свежих
-            fresh.slice(0, isFirstRun ? 3 : fresh.length).forEach(e => {
+            // First visit: don't flood the feed — only the 3 newest
+            fresh.slice(0, firstRun ? 3 : fresh.length).forEach(e => {
                 state.feed.push({ type: 'event', title: e.title, url: e.url, category: e.category, ts: e.published });
             });
             state.feed.sort((a, b) => b.ts - a.ts);
             state.feed = state.feed.slice(0, 30);
-            Storage.saveFeed(state.feed);
+            persist.feed();
             renderFeed();
 
+            if (!firstRun && fresh.length) Notifications.notifyNewEvents(fresh);
+
             this.events.forEach(e => seen.add(e.id));
-            localStorage.setItem(AFISHA_SEEN_KEY, JSON.stringify([...seen].slice(-300)));
+            VC.writeJSON(KEYS.afishaSeen, [...seen].slice(-300));
         },
 
-        // События с распознанной площадкой — маркерами на карту
         renderMapMarkers() {
-            if (!this.layer) this.layer = L.layerGroup().addTo(map);
             this.layer.clearLayers();
+            // One marker per venue: several events at the same arena must not stack invisibly.
+            const byVenue = new Map();
             this.events.filter(e => e.venue).forEach(e => {
-                const marker = L.marker(e.venue.coords, { icon: createMarkerIcon('event', false, false) });
-                marker.bindPopup(`
-                    <div class="popup-vibe">
-                        <strong>${escapeHtml(e.title)}</strong><br>
-                        📍 ${escapeHtml(e.venue.name)}<br>
-                        <a href="${escapeHtml(e.url)}" target="_blank" rel="noopener">${escapeHtml(i18n.t('event_read'))}</a>
-                    </div>`);
+                const key = e.venue.coords.join(',');
+                if (!byVenue.has(key)) byVenue.set(key, { venue: e.venue, events: [] });
+                byVenue.get(key).events.push(e);
+            });
+            byVenue.forEach(({ venue, events }) => {
+                const count = events.length;
+                const marker = L.marker(venue.coords, {
+                    icon: L.divIcon({
+                        html: `<div class="pin pin--event">${icon('sparkles')}${count > 1 ? `<span class="pin__badge">${count}</span>` : ''}</div>`,
+                        className: 'pin-wrap',
+                        iconSize: [36, 36],
+                        iconAnchor: [2, 34], // sits up-right of the venue, so a place pin at the same spot stays visible
+                        popupAnchor: [16, -34]
+                    }),
+                    title: count > 1 ? `${venue.name} · ${count}` : events[0].title,
+                    alt: venue.name
+                });
+                const items = events.map(e => `
+                    <li class="popup__event">
+                        <a href="${escapeHtml(safeUrl(e.url))}" target="_blank" rel="noopener">${escapeHtml(e.title)}</a>
+                    </li>`).join('');
+                marker.bindPopup(new SmartPopup({ closeButton: false, maxWidth: 280 }).setContent(`
+                    <div class="popup">
+                        <p class="popup__title">${escapeHtml(venue.name)}</p>
+                        <p class="popup__meta">${icon('sparkles')}${escapeHtml(t('events'))} · ${count}</p>
+                        <ul class="popup__events">${items}</ul>
+                    </div>`));
                 this.layer.addLayer(marker);
             });
         }
     };
 
-    // ============================================================
-    // Events list: локальные события + живая афиша
-    // ============================================================
-
     function renderEvents() {
         const list = $('#events-list');
-        if (!list) return;
+        $('#events-updated').textContent = Afisha.updatedAt ? `${t('events_updated')} ${relativeTime(Afisha.updatedAt)}` : '';
+        list.setAttribute('aria-busy', String(!Afisha.loaded));
 
-        const updEl = $('#events-updated');
-        if (updEl) {
-            updEl.textContent = Afisha.updatedAt
-                ? `${i18n.t('events_updated')} ${relativeTime(Afisha.updatedAt)}`
-                : '';
-        }
+        const local = state.events.map(e => `
+            <button class="list-row list-row--card" type="button" data-place="${escapeHtml(e.name)}">
+                <span class="row-icon row-icon--event">${icon('sparkles')}</span>
+                <span class="list-row__body">
+                    <span class="list-row__title">${escapeHtml(e.name)}</span>
+                    <span class="list-row__sub">${escapeHtml(e.originalPlace || catLabel(e.category))} · ${escapeHtml(relativeTime(e.createdAt || e.lastUpdate || Date.now()))}</span>
+                </span>
+                ${icon('chevron-right', 'list-row__chevron')}
+            </button>`).join('');
 
-        // Локальные события (админка / телеграм-парсер)
-        const localHtml = state.events.map(e => `
-            <div class="event-item" data-event="${escapeHtml(e.name)}">
-                <div class="event-item__badge"><i data-lucide="sparkles"></i></div>
-                <div>
-                    <div class="event-item__name">${escapeHtml(e.name)}</div>
-                    <div class="event-item__time">${relativeTime(e.lastUpdate || Date.now())}</div>
-                </div>
-            </div>`).join('');
-
-        // Живая афиша
-        let afishaHtml;
+        let live;
         if (!Afisha.loaded) {
-            afishaHtml = Array.from({ length: 3 },
-                () => '<div class="event-card event-card--skeleton" aria-hidden="true"></div>').join('');
+            live = Array.from({ length: 3 }, () => '<div class="event-card event-card--skeleton" aria-hidden="true"></div>').join('');
+        } else if (Afisha.failed) {
+            live = `<div class="empty">${icon('wifi-off')}<p class="empty__title">${escapeHtml(t('events_error'))}</p>
+                <button class="btn btn--secondary btn--small" type="button" data-action="retry-afisha">${escapeHtml(t('retry'))}</button></div>`;
         } else {
-            afishaHtml = Afisha.events.slice(0, 12).map(e => {
+            live = Afisha.events.slice(0, 12).map(e => {
                 const meta = AFISHA_META[e.category] || AFISHA_META.city;
-                const thumbStyle = e.image
-                    ? `background-image:url('${escapeHtml(e.image)}')`
-                    : `background:linear-gradient(135deg, ${meta.color}, ${meta.color}88)`;
+                const img = safeUrl(e.image);
                 return `
-                <a class="event-card" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">
-                    <div class="event-card__thumb" style="${thumbStyle}"></div>
-                    <div class="event-card__body">
-                        <div class="event-card__meta">
-                            <span class="event-card__cat" style="color:${meta.color}">
-                                <i data-lucide="${meta.icon}"></i>${i18n.t(meta.labelKey)}
-                            </span>
-                            <span class="event-card__time">${relativeTime(e.published)}</span>
-                        </div>
-                        <div class="event-card__title">${escapeHtml(e.title)}</div>
-                        ${e.venue ? `<div class="event-card__venue"><i data-lucide="map-pin"></i>${escapeHtml(e.venue.name)}</div>` : ''}
-                    </div>
+                <a class="event-card" href="${escapeHtml(safeUrl(e.url))}" target="_blank" rel="noopener">
+                    <span class="event-card__thumb" style="--cat:${meta.color}">
+                        ${icon(meta.icon)}
+                        ${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}
+                    </span>
+                    <span class="event-card__body">
+                        <span class="event-card__meta"><span style="color:${meta.color}">${escapeHtml(t(meta.labelKey))}</span> · ${escapeHtml(relativeTime(e.published))}</span>
+                        <span class="event-card__title">${escapeHtml(e.title)}</span>
+                        ${e.venue ? `<span class="event-card__venue">${icon('map-pin')}${escapeHtml(e.venue.name)}</span>` : ''}
+                    </span>
                 </a>`;
             }).join('');
+            if (Afisha.fromCache) live = `<p class="hint hint--warn">${icon('wifi-off')}${escapeHtml(t('events_cached'))}</p>` + live;
         }
 
-        if (!localHtml && !afishaHtml) {
-            list.innerHTML = `<div class="empty"><i data-lucide="calendar-x"></i><p data-i18n="empty_events">${i18n.t('empty_events')}</p></div>`;
-            refreshIcons();
-            return;
-        }
-
-        list.innerHTML = localHtml + afishaHtml;
-        refreshIcons();
-
-        $$('.event-item', list).forEach(el => {
-            el.addEventListener('click', () => {
-                const event = state.events.find(e => e.name === el.dataset.event);
-                if (event) {
-                    map.flyTo(event.coords, 16, { duration: 0.9 });
-                    showPlace(event);
-                }
-            });
-        });
+        list.innerHTML = (local || live) ? local + live : emptyState('calendar-x', t('empty_events'));
     }
 
+    $('#events-list').addEventListener('click', e => {
+        if (e.target.closest('[data-action="retry-afisha"]')) {
+            Afisha.loaded = false;
+            renderEvents();
+            Afisha.load();
+        }
+    });
+
     // ============================================================
-    // Search with autocomplete
+    // Weather (Open-Meteo, no key)
+    // ============================================================
+
+    const Weather = {
+        current: null,
+        async load(retry = true) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            try {
+                const [lat, lon] = VC.TASHKENT_CENTER;
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`, { signal: ctrl.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (!data || !data.current || !Number.isFinite(data.current.temperature_2m)) throw new Error('Invalid weather payload');
+                this.current = data.current;
+                this.render();
+            } catch {
+                if (retry) setTimeout(() => this.load(false), 30000);
+            } finally {
+                clearTimeout(timer);
+            }
+        },
+        render() {
+            if (!this.current) return;
+            const info = VC.weatherInfo(this.current.weather_code);
+            const labels = VC.WEATHER_LABELS[state.lang] || VC.WEATHER_LABELS.ru;
+            $('#weather-temp').innerHTML = `${icon(info.icon, 'stat__icon')}${Math.round(this.current.temperature_2m)}°`;
+            $('#weather-desc').textContent = labels[info.key];
+            $('#weather-stat').hidden = false;
+        }
+    };
+
+    // ============================================================
+    // Notifications about new Afisha events (opt-in, browser permission)
+    // ============================================================
+
+    const Notifications = {
+        supported: () => 'Notification' in window,
+        enabled: () => !!(state.user && state.user.notificationsEnabled) && Notifications.supported() && Notification.permission === 'granted',
+        async toggle() {
+            if (!state.user) return;
+            if (state.user.notificationsEnabled) {
+                state.user.notificationsEnabled = false;
+                persist.user();
+                renderProfile();
+                Toast.show(t('toast_notif_off'), 'bell-off');
+                return;
+            }
+            if (!this.supported()) { Toast.show(t('notif_unsupported'), 'triangle-alert'); return; }
+            let permission = Notification.permission;
+            if (permission === 'default') {
+                try { permission = await Notification.requestPermission(); } catch { permission = 'denied'; }
+            }
+            if (permission !== 'granted') { Toast.show(t('notif_denied'), 'bell-off'); renderProfile(); return; }
+            state.user.notificationsEnabled = true;
+            persist.user();
+            renderProfile();
+            Toast.show(t('toast_notif_on'), 'bell');
+        },
+        notifyNewEvents(events) {
+            if (!this.enabled()) return;
+            try {
+                const n = new Notification(t('notif_title'), {
+                    body: events.slice(0, 3).map(e => '• ' + e.title).join('\n'),
+                    tag: 'vibecity-afisha'
+                });
+                n.onclick = () => { window.focus(); openSheet('right', 'full'); n.close(); };
+            } catch { /* some mobile browsers only allow notifications from a service worker */ }
+        }
+    };
+
+    // ============================================================
+    // Search (combobox with keyboard navigation)
     // ============================================================
 
     const Search = (() => {
         const input = $('#search');
-        const results = $('#search-results');
+        const box = $('#search-results');
+        let matches = [];
         let active = -1;
 
-        function render(matches) {
-            if (matches.length === 0) {
-                results.innerHTML = `<div class="search__empty" data-i18n="empty_search">${i18n.t('empty_search')}</div>`;
-                results.classList.add('is-open');
-                return;
-            }
-            results.innerHTML = matches.map((p, i) => {
-                const cat = CATEGORY_META[p.category] || { icon: 'map-pin', color: 'var(--accent)' };
-                return `
-                    <div class="search__result ${i === active ? 'is-active' : ''}" data-name="${escapeHtml(p.name)}" role="option">
-                        <div class="search__result-icon" style="background:${cat.color}">
-                            <i data-lucide="${cat.icon}" style="width:14px;height:14px"></i>
-                        </div>
-                        <div style="flex:1;min-width:0;">
-                            <div class="search__result-name">${escapeHtml(p.name)}</div>
-                            <div class="search__result-cat">${i18n.t('cat_' + (p.category === 'Развлечения' ? 'fun' : p.category === 'Еда' ? 'food' : p.category === 'Парк' ? 'park' : p.category === 'Культура' ? 'culture' : 'shop'))}</div>
-                        </div>
-                        <div class="search__result-fire">
-                            <i data-lucide="flame" style="width:12px;height:12px"></i> ${p.fire || 0}
-                        </div>
-                    </div>`;
-            }).join('');
-            results.classList.add('is-open');
-            refreshIcons();
-
-            $$('.search__result', results).forEach(el => {
-                el.addEventListener('click', () => {
-                    pick(matches.find(p => p.name === el.dataset.name));
-                });
-            });
-        }
-
-        function pick(place) {
-            if (!place) return;
-            input.value = place.name; // Fill search with the name
-            close();
-            map.flyTo(place.coords, 16, { duration: 1.2 });
-            showPlace(place);
-        }
-
         function close() {
-            results.classList.remove('is-open');
-            results.innerHTML = ''; // Clear items to trigger CSS :empty state
+            box.classList.remove('is-open');
+            box.innerHTML = '';
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
             active = -1;
+            matches = [];
+        }
+
+        function setActive(i) {
+            active = i;
+            $$('.search__result', box).forEach((el, idx) => {
+                el.classList.toggle('is-active', idx === i);
+                el.setAttribute('aria-selected', String(idx === i));
+            });
+            if (i >= 0) {
+                input.setAttribute('aria-activedescendant', 'search-opt-' + i);
+                const el = $('#search-opt-' + i);
+                if (el) el.scrollIntoView({ block: 'nearest' });
+            } else {
+                input.removeAttribute('aria-activedescendant');
+            }
+        }
+
+        function render() {
+            if (!matches.length) {
+                box.innerHTML = `<div class="search__empty">${escapeHtml(t('empty_search'))}</div>`;
+            } else {
+                box.innerHTML = matches.map((p, i) => {
+                    const meta = categoryMeta(p.category);
+                    return `
+                    <div class="search__result" id="search-opt-${i}" role="option" aria-selected="false" data-index="${i}">
+                        <span class="search__result-icon" style="background:${p.isEvent ? 'var(--purple)' : meta.color}">${icon(p.isEvent ? 'sparkles' : meta.icon)}</span>
+                        <span class="search__result-text">
+                            <span class="search__result-name">${escapeHtml(p.name)}</span>
+                            <span class="search__result-cat">${escapeHtml(p.isEvent ? t('local_event') : catLabel(p.category))}</span>
+                        </span>
+                        <span class="fire-count">${icon('flame')}${fmtNumber(p.fire || 0)}</span>
+                    </div>`;
+                }).join('');
+            }
+            box.classList.add('is-open');
+            input.setAttribute('aria-expanded', 'true');
         }
 
         function search(q) {
             const query = q.trim().toLowerCase();
             if (!query) { close(); return; }
-            const matches = [...state.places, ...state.events]
-                .filter(p =>
-                    p.name.toLowerCase().includes(query) ||
-                    (p.category && p.category.toLowerCase().includes(query)) ||
-                    (p.description && p.description.toLowerCase().includes(query))
-                )
-                .slice(0, 8);
+            const score = p => {
+                const name = p.name.toLowerCase();
+                if (name.startsWith(query)) return 0;
+                if (name.includes(query)) return 1;
+                if (catLabel(p.category).toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query)) return 2;
+                if ((p.description || '').toLowerCase().includes(query)) return 3;
+                return -1;
+            };
+            matches = allPlaces()
+                .map(p => [p, score(p)])
+                .filter(([, s]) => s >= 0)
+                .sort((a, b) => a[1] - b[1])
+                .slice(0, 8)
+                .map(([p]) => p);
             active = -1;
-            render(matches);
+            render();
         }
 
-        input.addEventListener('input', debounce(e => search(e.target.value), 120));
-        input.addEventListener('focus', () => {
-            if (input.value.trim()) search(input.value);
-        });
-        input.addEventListener('keydown', e => {
-            const items = $$('.search__result', results);
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                active = Math.min(items.length - 1, active + 1);
-                items.forEach((el, i) => el.classList.toggle('is-active', i === active));
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                active = Math.max(0, active - 1);
-                items.forEach((el, i) => el.classList.toggle('is-active', i === active));
-            } else if (e.key === 'Enter') {
-                e.preventDefault();
-                const item = items[active] || items[0];
-                if (item) {
-                    const place = [...state.places, ...state.events].find(p => p.name === item.dataset.name);
-                    pick(place);
-                }
-            } else if (e.key === 'Escape') {
-                close();
-                input.blur();
-            }
-        });
+        function pick(place) {
+            if (!place) return;
+            input.value = place.name;
+            close();
+            input.blur();
+            selectPlace(place);
+        }
 
-        document.addEventListener('click', e => {
-            if (!e.target.closest('.search')) close();
+        input.addEventListener('input', debounce(e => search(e.target.value), 100));
+        input.addEventListener('focus', () => { if (input.value.trim()) search(input.value); });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); setActive(Math.min(matches.length - 1, active + 1)); }
+            else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); setActive(Math.max(0, active - 1)); }
+            else if (e.key === 'Enter') { e.preventDefault(); pick(matches[active] || matches[0]); }
+            else if (e.key === 'Escape') { if (input.value) input.value = ''; close(); }
         });
+        // mousedown keeps focus logic simple (fires before the input blurs)
+        box.addEventListener('mousedown', e => {
+            const row = e.target.closest('.search__result');
+            if (!row) return;
+            e.preventDefault();
+            pick(matches[Number(row.dataset.index)]);
+        });
+        document.addEventListener('pointerdown', e => { if (!e.target.closest('.search')) close(); });
 
         return { close };
-    })();
-
-    // ============================================================
-    // Toast
-    // ============================================================
-
-    const Toast = (() => {
-        const el = $('#toast');
-        let hideT;
-        return {
-            show(msg, emoji = '✓') {
-                el.innerHTML = `<span class="toast__icon">${emoji}</span><span>${escapeHtml(msg)}</span>`;
-                el.classList.add('is-show');
-                clearTimeout(hideT);
-                hideT = setTimeout(() => el.classList.remove('is-show'), 2400);
-            }
-        };
     })();
 
     // ============================================================
     // Filters
     // ============================================================
 
-    $$('.chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-            $$('.chip').forEach(b => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
-            state.activeFilter = btn.dataset.cat;
-            renderMarkers();
-            renderHotList();
-            renderTopList();
+    $('#filters').addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        state.filter = chip.dataset.cat;
+        $$('.chip').forEach(c => {
+            const on = c === chip;
+            c.classList.toggle('is-active', on);
+            c.setAttribute('aria-pressed', String(on));
         });
-    });
-
-    // ============================================================
-    // Theme toggle
-    // ============================================================
-
-    function toggleTheme() {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        Storage.saveTheme(state.theme);
-        applyTheme(state.theme);
-        Toast.show(i18n.t(state.theme === 'dark' ? 'theme_dark_on' : 'theme_light_on'), state.theme === 'dark' ? '🌙' : '☀️');
-    }
-
-    $$('.js-theme-toggle').forEach(btn => btn.addEventListener('click', toggleTheme));
-    $('#theme-toggle-profile').addEventListener('click', toggleTheme);
-
-    $$('.js-lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            i18n.setLang(btn.dataset.lang);
-            Toast.show(i18n.t('toast_lang_changed'), '🌐');
-        });
-    });
-
-    $('#notif-toggle-profile').addEventListener('click', (e) => {
-        const btn = e.currentTarget;
-        const isActive = btn.classList.toggle('is-active');
-        if (state.user) {
-            state.user.notificationsEnabled = isActive;
-            Storage.saveUser(state.user);
-        }
-        Toast.show(isActive ? i18n.t('toast_notif_on') : i18n.t('toast_notif_off'), isActive ? '🔔' : '🔕');
+        chip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' });
+        renderMarkers();
+        renderHotList();
+        renderTopList();
     });
 
     // ============================================================
     // Profile
     // ============================================================
 
-    $$('.js-profile-btn').forEach(btn => btn.addEventListener('click', showProfile));
-
-    // Варианты аватаров: текущий + стабильный набор DiceBear
-    function getAvatarOptions(current) {
-        const seeds = ['Felix', 'Aneka', 'Milo', 'Max', 'Luna', 'Jack', 'Zoe', 'Leo'];
-        const urls = seeds.map(s => `https://api.dicebear.com/7.x/avataaars/svg?seed=${s}`);
-        if (current && !urls.includes(current)) urls.unshift(current);
-        return urls.slice(0, 9);
+    function renderProfile() {
+        const user = state.user;
+        if (user) {
+            $('#user-name').textContent = user.name;
+            $('#user-avatar-big').src = user.avatar;
+        }
+        const votes = state.myVotes.length;
+        const level = VC.getLevelInfo(votes);
+        $('#stat-votes').textContent = fmtNumber(votes);
+        $('#stat-places').textContent = fmtNumber(new Set(state.myVotes.map(v => v.placeId)).size);
+        $('#stat-level').textContent = level.level;
+        $('#user-rank').textContent = t(level.rankKey);
+        $('#level-fill').style.width = Math.round(level.progress * 100) + '%';
+        $('#level-hint').textContent = level.next ? `${votes}/${level.next.min} · ${t('level_hint')}` : t('level_max');
+        $('#user-since').textContent = user && user.regDate
+            ? `${t('member_since')} ${new Date(user.regDate).toLocaleDateString(LOCALES[state.lang], { day: 'numeric', month: 'long', year: 'numeric' })}`
+            : '';
+        $('#theme-toggle-profile').setAttribute('aria-checked', String(state.theme === 'dark'));
+        $('#notif-toggle-profile').setAttribute('aria-checked', String(Notifications.enabled()));
     }
 
-    // Своя аватарка: уменьшаем до 128×128 (кроп по центру) и храним как data URL
-    function pickAvatarFile(onPicked) {
+    function syncAvatars() {
+        const src = state.user ? state.user.avatar : DEFAULT_AVATAR;
+        $$('.profile-btn__img').forEach(img => { img.src = src; });
+    }
+
+    function openProfile() {
+        if (!state.user) { Auth.showRegistration(); return; }
+        $('#profile-view-mode').hidden = false;
+        $('#profile-edit-mode').hidden = true;
+        renderProfile();
+        Dialog.open($('#profile-overlay'));
+    }
+
+    // ---------- Avatar pickers (shared by registration and editing) ----------
+
+    function readAvatarFile(onPicked) {
         const input = $('#avatar-file');
-        if (!input) return;
         input.value = '';
         input.onchange = () => {
             const file = input.files && input.files[0];
             if (!file || !file.type.startsWith('image/')) return;
             const reader = new FileReader();
-            reader.onerror = () => Toast.show(i18n.t('avatar_error'), '⚠️');
+            reader.onerror = () => Toast.show(t('avatar_error'), 'triangle-alert');
             reader.onload = () => {
                 const img = new Image();
-                img.onerror = () => Toast.show(i18n.t('avatar_error'), '⚠️');
+                img.onerror = () => Toast.show(t('avatar_error'), 'triangle-alert');
                 img.onload = () => {
+                    // Centre-crop to a 128×128 JPEG so the profile stays small in storage
                     const size = 128;
                     const canvas = document.createElement('canvas');
-                    canvas.width = size;
-                    canvas.height = size;
+                    canvas.width = canvas.height = size;
                     const ctx = canvas.getContext('2d');
                     const min = Math.min(img.width, img.height);
-                    const sx = (img.width - min) / 2;
-                    const sy = (img.height - min) / 2;
-                    ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+                    ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
                     onPicked(canvas.toDataURL('image/jpeg', 0.85));
                 };
                 img.src = reader.result;
@@ -1917,826 +1594,508 @@
         input.click();
     }
 
-    // Плитка «Своё фото» для сеток выбора аватара
-    function makeUploadTile(onPicked) {
-        const tile = document.createElement('div');
-        tile.className = 'avatar-option avatar-option--upload';
-        tile.title = i18n.t('upload_avatar');
-        tile.innerHTML = '<i data-lucide="camera"></i>';
-        tile.addEventListener('click', () => pickAvatarFile(onPicked));
-        return tile;
+    function mountAvatarPicker(grid, current, onChange) {
+        let selected = current || avatarUrl(AVATAR_SEEDS[0]);
+        const options = AVATAR_SEEDS.map(avatarUrl);
+        if (current && !options.includes(current)) options.unshift(current);
+
+        const paint = () => {
+            grid.innerHTML = `
+                <button class="avatar-option avatar-option--upload" type="button" data-upload aria-label="${escapeHtml(t('upload_avatar'))}">${icon('camera')}</button>
+                ${options.map((url, i) => `
+                <button class="avatar-option" type="button" role="radio" aria-checked="${url === selected}" data-url="${escapeHtml(url)}"
+                    aria-label="${escapeHtml(t('avatar_n', { n: i + 1 }))}"><img src="${escapeHtml(url)}" alt="" loading="lazy"></button>`).join('')}`;
+        };
+
+        grid.onclick = e => {
+            if (e.target.closest('[data-upload]')) {
+                readAvatarFile(dataUrl => {
+                    options.unshift(dataUrl);
+                    selected = dataUrl;
+                    onChange(selected);
+                    paint();
+                });
+                return;
+            }
+            const opt = e.target.closest('[data-url]');
+            if (!opt) return;
+            selected = opt.dataset.url;
+            onChange(selected);
+            $$('[data-url]', grid).forEach(el => el.setAttribute('aria-checked', String(el === opt)));
+        };
+
+        paint();
+        onChange(selected);
     }
+
+    // ---------- Edit profile ----------
+
+    let editAvatar = null;
 
     $('#edit-profile-btn').addEventListener('click', () => {
         if (!state.user) return;
         $('#profile-view-mode').hidden = true;
         $('#profile-edit-mode').hidden = false;
         $('#edit-name').value = state.user.name;
-
-        // Render avatar options in edit mode
-        const grid = $('#edit-avatar-grid');
-        grid.innerHTML = '';
-
-        const select = (opt, url) => {
-            $$('.avatar-option', grid).forEach(el => el.classList.remove('is-selected'));
-            opt.classList.add('is-selected');
-            state.tempEditAvatar = url;
-        };
-
-        // Плитка загрузки своего фото
-        const uploadTile = makeUploadTile(dataUrl => {
-            let custom = grid.querySelector('.avatar-option--custom');
-            if (!custom) {
-                custom = document.createElement('div');
-                custom.className = 'avatar-option avatar-option--custom';
-                uploadTile.after(custom);
-            }
-            custom.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
-            custom.onclick = () => select(custom, dataUrl);
-            select(custom, dataUrl);
-        });
-        grid.appendChild(uploadTile);
-
-        getAvatarOptions(state.user.avatar).forEach(url => {
-            const opt = document.createElement('div');
-            opt.className = `avatar-option ${url === state.user.avatar ? 'is-selected' : ''}`;
-            opt.innerHTML = `<img src="${url}" alt="Avatar">`;
-            opt.addEventListener('click', () => select(opt, url));
-            grid.appendChild(opt);
-        });
-        state.tempEditAvatar = state.user.avatar;
-        refreshIcons();
+        setFieldError('edit-name', false);
+        mountAvatarPicker($('#edit-avatar-grid'), state.user.avatar, url => { editAvatar = url; });
+        $('#edit-name').focus();
     });
 
     $('#cancel-edit-btn').addEventListener('click', () => {
         $('#profile-view-mode').hidden = false;
         $('#profile-edit-mode').hidden = true;
+        $('#edit-profile-btn').focus();
     });
 
-    $('#save-profile-btn').addEventListener('click', () => {
-        const newName = $('#edit-name').value.trim().replace(/\s+/g, ' ');
-        if (newName.length < 2) {
-            $('#edit-name').classList.add('is-invalid');
-            Toast.show(i18n.t('reg_name_error'), '🤔');
-            return;
+    $('#profile-edit-mode').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = cleanName($('#edit-name').value);
+        if (name.length < 2) { setFieldError('edit-name', true); return; }
+        state.user.name = name;
+        state.user.avatar = editAvatar || state.user.avatar;
+        persist.user();
+        syncAvatars();
+        renderProfile();
+        $('#profile-view-mode').hidden = false;
+        $('#profile-edit-mode').hidden = true;
+        Toast.show(t('toast_name_saved'), 'user-round');
+    });
+
+    function cleanName(value) {
+        return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+    }
+
+    function setFieldError(id, on) {
+        const input = $('#' + id);
+        const err = $('#' + id + '-error');
+        input.setAttribute('aria-invalid', String(on));
+        input.closest('.field').classList.toggle('is-invalid', on);
+        if (err) {
+            err.hidden = !on;
+            if (on) input.setAttribute('aria-describedby', err.id); else input.removeAttribute('aria-describedby');
         }
+        if (on) input.focus();
+    }
 
-        if (state.user) {
-            state.user.name = newName.slice(0, 20);
-            state.user.avatar = state.tempEditAvatar;
-            Storage.saveUser(state.user);
-
-            // Sync UI
-            $('#user-name').textContent = state.user.name;
-            $('#user-avatar-big').src = state.user.avatar;
-            $$('.profile-btn__img').forEach(img => img.src = state.user.avatar);
-
-            Toast.show(i18n.t('toast_name_saved'), '👤');
-            $('#profile-view-mode').hidden = false;
-            $('#profile-edit-mode').hidden = true;
-        }
+    ['reg-name', 'edit-name'].forEach(id => {
+        $('#' + id).addEventListener('input', () => {
+            if ($('#' + id).getAttribute('aria-invalid') === 'true') setFieldError(id, false);
+        });
     });
 
     // ============================================================
-    // Geolocation
+    // Auth: local profile + Google Identity Services
     // ============================================================
 
-    $$('.js-locate-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (!navigator.geolocation) {
-                Toast.show(i18n.t('toast_loc_error'), '⚠️');
+    const GoogleAuth = {
+        loading: null,
+        initialized: false,
+
+        load() {
+            if (this.loading) return this.loading;
+            this.loading = new Promise((resolve, reject) => {
+                if (window.google && window.google.accounts && window.google.accounts.id) { resolve(); return; }
+                const s = document.createElement('script');
+                s.src = 'https://accounts.google.com/gsi/client';
+                s.async = true;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('GSI blocked'));
+                document.head.appendChild(s);
+            });
+            return this.loading;
+        },
+
+        async mount() {
+            const wrap = $('#google-auth');
+            // Google Sign-In only works on http(s) origins registered for this client ID
+            if (!/^https?:$/.test(location.protocol)) { wrap.hidden = true; return; }
+            try {
+                await this.load();
+            } catch {
+                wrap.hidden = true;
                 return;
             }
-            Toast.show(i18n.t('toast_loc_finding'), '📍');
-            navigator.geolocation.getCurrentPosition(
-                pos => {
-                    const { latitude, longitude } = pos.coords;
-                    map.flyTo([latitude, longitude], 16, { duration: 1.4 });
-                    L.circleMarker([latitude, longitude], {
-                        radius: 8, fillColor: '#3b82f6', fillOpacity: 1, color: 'white', weight: 3
-                    }).addTo(map).bindPopup(escapeHtml(i18n.t('toast_loc_success')));
-                    Toast.show(i18n.t('toast_loc_success'), '📍');
-                },
-                () => Toast.show(i18n.t('toast_loc_error'), '⚠️')
-            );
-        });
-    });
-
-    // ============================================================
-    // Panel toggles
-    // ============================================================
-
-    $('#toggle-left').addEventListener('click', () => {
-        const panel = $('#panel-left');
-        const toggle = $('#toggle-left');
-        panel.classList.toggle('is-collapsed');
-        toggle.classList.toggle('is-flipped');
-    });
-
-    $('#toggle-right').addEventListener('click', () => {
-        const panel = $('#panel-right');
-        const toggle = $('#toggle-right');
-        panel.classList.toggle('is-collapsed');
-        toggle.classList.toggle('is-flipped');
-    });
-
-    // ============================================================
-    // Back button (return to default view)
-    // ============================================================
-
-    $('#back-btn').addEventListener('click', showDefaultView);
-
-    // Escape closes topmost overlay, then the detail view
-    document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        if (!$('#metro-overlay').hidden) { $('#metro-overlay').hidden = true; return; }
-        if (!$('#profile-overlay').hidden) { closeProfile(); return; }
-        if (!$('#view-detail').hidden) showDefaultView();
-    });
-
-    // Click on map closes panels/details
-    map.on('click', () => {
-        if (window.innerWidth > 768) {
-            showDefaultView();
-        } else {
-            closeAllPanels();
-        }
-    });
-
-    // Extra safety for mobile: click on map container directly
-    $('#map').addEventListener('click', (e) => {
-        if (window.innerWidth <= 768 && e.target.id === 'map') {
-            closeAllPanels();
-        }
-    });
-
-    // ============================================================
-    // Mobile tabs & Swipe-to-close
-    // ============================================================
-
-    function closeAllPanels() {
-        $$('.panel').forEach(p => {
-            p.classList.remove('is-mobile-open', 'is-peek', 'is-expanded');
-            p.style.transform = '';
-        });
-        updateMobileTabs(null);
-    }
-
-    function updateMobileTabs(tab) {
-        $$('.nav-btn').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tab));
-        refreshIcons();
-    }
-
-    $$('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tab = btn.dataset.tab;
-            if (!tab) return;
-
-            updateMobileTabs(tab);
-            const target = tab === 'left' ? $('#panel-left') : $('#panel-right');
-            const other = tab === 'left' ? $('#panel-right') : $('#panel-left');
-
-            // Harmonious switch: close other first, then open target
-            if (other.classList.contains('is-mobile-open')) {
-                other.classList.remove('is-mobile-open', 'is-peek', 'is-expanded');
-                setTimeout(() => {
-                    target.classList.add('is-mobile-open', 'is-expanded');
-                    if (tab === 'right') showDefaultView();
-                }, 150);
-            } else {
-                target.classList.add('is-mobile-open', 'is-expanded');
-                if (tab === 'right') showDefaultView();
+            const gid = window.google && window.google.accounts && window.google.accounts.id;
+            if (!gid) { wrap.hidden = true; return; }
+            if (!this.initialized) {
+                gid.initialize({ client_id: GOOGLE_CLIENT_ID, callback: res => this.onCredential(res) });
+                this.initialized = true;
             }
-        });
-    });
-
-    $('#checkin-btn').addEventListener('click', () => {
-        Toast.show(i18n.t('welcome_subtitle'), '✨');
-        $('#panel-left').classList.add('is-mobile-open', 'is-expanded');
-        updateMobileTabs('left');
-    });
-
-    // Swipe handling (Snapping Bottom Sheet)
-    const MobileSwipe = (() => {
-        let startY = 0;
-        let currentY = 0;
-        let activePanel = null;
-        let initialTranslate = 0;
-        let isDragging = false;
-
-        function init() {
-            $$('.panel').forEach(panel => {
-                panel.addEventListener('touchstart', e => {
-                    if (window.innerWidth > 768) return;
-
-                    const isExpanded = panel.classList.contains('is-expanded');
-                    const isAtTop = panel.scrollTop <= 0;
-                    const touchY = e.touches[0].clientY;
-                    const panelRect = panel.getBoundingClientRect();
-                    const isTouchInHeader = (touchY - panelRect.top) < 80;
-
-                    // IMPORTANT: If not expanded, ALWAYS drag the panel, don't scroll content
-                    if (!isExpanded || isAtTop || isTouchInHeader) {
-                        startY = touchY;
-                        activePanel = panel;
-
-                        const style = window.getComputedStyle(panel);
-                        const matrix = new WebKitCSSMatrix(style.transform);
-                        initialTranslate = matrix.m42;
-
-                        panel.style.transition = 'none';
-                        // Force dragging if not fully expanded
-                        isDragging = !isExpanded || isTouchInHeader;
-                    }
-                }, { passive: true });
-
-                let ticking = false;
-
-                panel.addEventListener('touchmove', e => {
-                    if (!activePanel) return;
-                    currentY = e.touches[0].clientY;
-
-                    if (!ticking) {
-                        window.requestAnimationFrame(() => {
-                            const delta = currentY - startY;
-                            const isMovingDown = delta > 0;
-                            const isMovingUp = delta < 0;
-
-                            if (isMovingDown || (isMovingUp && activePanel.classList.contains('is-peek'))) {
-                                const newTranslate = initialTranslate + delta;
-                                const isLandscape = window.innerWidth > window.innerHeight && window.innerWidth <= 932;
-                                const x = isLandscape ? '-50%' : '0';
-
-                                if (newTranslate < 0) {
-                                    activePanel.style.transform = `translate3d(${x}, ${newTranslate * 0.2}px, 0)`;
-                                } else {
-                                    activePanel.style.transform = `translate3d(${x}, ${newTranslate}px, 0)`;
-                                    if (Math.abs(delta) > 10) isDragging = true;
-                                }
-                            }
-                            ticking = false;
-                        });
-                        ticking = true;
-                    }
-
-                    if (isDragging && e.cancelable) {
-                        e.preventDefault();
-                    }
-                }, { passive: false });
-
-                panel.addEventListener('touchend', e => {
-                    if (!activePanel) return;
-
-                    const delta = currentY - startY;
-                    const totalHeight = activePanel.offsetHeight;
-                    const currentTranslate = initialTranslate + delta;
-
-                    activePanel.style.transition = 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)';
-
-                    // Snap points (relative to 0 which is 75vh height)
-                    const snapPoints = [
-                        { name: 'closed', y: totalHeight },
-                        { name: 'peek', y: totalHeight - (window.innerHeight * 0.3) },
-                        { name: 'expanded', y: 0 }
-                    ];
-
-                    // Find closest snap point
-                    const closest = snapPoints.reduce((prev, curr) => {
-                        return (Math.abs(curr.y - currentTranslate) < Math.abs(prev.y - currentTranslate)) ? curr : prev;
-                    });
-
-                    // Apply state
-                    activePanel.classList.remove('is-peek', 'is-expanded', 'is-mobile-open');
-
-                    if (closest.name === 'closed') {
-                        closeAllPanels();
-                    } else if (closest.name === 'peek') {
-                        activePanel.classList.add('is-mobile-open', 'is-peek');
-                        updateMobileTabs(activePanel.id === 'panel-left' ? 'left' : 'right');
-                    } else {
-                        activePanel.classList.add('is-mobile-open', 'is-expanded');
-                        updateMobileTabs(activePanel.id === 'panel-left' ? 'left' : 'right');
-                    }
-
-                    activePanel.style.transform = '';
-
-                    // Reset
-                    activePanel = null;
-                    startY = 0; currentY = 0;
-                });
+            wrap.hidden = false;
+            const container = $('#google-signin-btn');
+            container.innerHTML = '';
+            gid.renderButton(container, {
+                theme: state.theme === 'dark' ? 'filled_black' : 'outline',
+                size: 'large',
+                shape: 'pill',
+                text: 'continue_with',
+                width: Math.min(360, Math.max(200, container.clientWidth || 320)),
+                locale: state.lang
             });
-        }
+        },
 
-        return { init };
-    })();
+        decode(credential) {
+            const part = String(credential).split('.')[1];
+            if (!part) throw new Error('Malformed token');
+            const b64 = part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=');
+            const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+            return JSON.parse(new TextDecoder().decode(bytes));
+        },
 
-    MobileSwipe.init();
-
-    // ============================================================
-    // Interactive Metro Map
-    // ============================================================
-
-    const MetroMap = (() => {
-        function render() {
-            const container = $('#metro-map-svg-container');
-            if (!container) return;
-
-            // На мобильных убираем центрирование через стили
-            if (window.innerWidth <= 768) {
-                container.style.justifyContent = 'flex-start';
-                container.style.alignItems = 'flex-start';
+        onCredential(response) {
+            try {
+                // Client-only app: the ID token is decoded for display only (name/photo).
+                // A backend must verify it before trusting it for anything else.
+                const payload = this.decode(response.credential);
+                const name = cleanName(payload.name || payload.given_name || '') || 'Google';
+                state.user = {
+                    name,
+                    avatar: safeUrl(payload.picture) || DEFAULT_AVATAR,
+                    regDate: Date.now(),
+                    authMethod: 'google',
+                    notificationsEnabled: false
+                };
+                persist.user();
+                syncAvatars();
+                Dialog.close($('#register-overlay'));
+                Toast.show(`${t('welcome_short')}, ${payload.given_name || name}!`, 'hand');
+            } catch {
+                Toast.show(t('google_error'), 'triangle-alert');
             }
-
-            const isMobile = window.innerWidth <= 768;
-            const nodeRadius = isMobile ? 6 : 5;
-            const transferRadius = isMobile ? 8 : 7;
-            const fontSize = isMobile ? 13 : 11;
-
-            const svg = `
-                <svg viewBox="0 0 850 700" width="100%" height="auto" class="metro-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-                    <defs>
-                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                            <feGaussianBlur stdDeviation="3" result="blur" />
-                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                        </filter>
-                    </defs>
-                    
-                    <!-- Lines -->
-                    ${METRO_LINES.map(line => `
-                        <path d="M ${line.stations.map(s => `${s.x},${s.y}`).join(' L ')}" 
-                              fill="none" 
-                              stroke="${line.color}" 
-                              stroke-width="${isMobile ? 8 : 6}" 
-                              stroke-linecap="round" 
-                              stroke-linejoin="round"
-                              opacity="1" />
-                    `).join('')}
-
-                    <!-- Stations -->
-                    ${METRO_LINES.flatMap(line => line.stations.map(s => {
-                let dx = 12, dy = 4, anchor = 'start';
-                if (s.labelPos === 'top') { dx = 0; dy = -16; anchor = 'middle'; }
-                if (s.labelPos === 'bottom') { dx = 0; dy = 24; anchor = 'middle'; }
-                if (s.labelPos === 'left') { dx = -12; dy = 4; anchor = 'end'; }
-                if (s.labelPos === 'right') { dx = 12; dy = 4; anchor = 'start'; }
-
-                return `
-                            <g class="metro-node" data-name="${s.name}" data-coords="${s.coords.join(',')}" style="cursor: pointer;">
-                                <circle cx="${s.x}" cy="${s.y}" r="${s.transfer ? transferRadius : nodeRadius}"
-                                        fill="${s.transfer ? 'white' : line.color}"
-                                        stroke="${line.color}"
-                                        stroke-width="2.5" />
-                                ${s.hideLabel ? '' : `<text x="${s.x + dx}" y="${s.y + dy}"
-                                      fill="currentColor"
-                                      font-size="${fontSize}"
-                                      font-weight="${s.transfer ? 'bold' : '600'}"
-                                      text-anchor="${anchor}"
-                                      class="metro-text">${s.name}</text>`}
-                            </g>
-                        `;
-            })).join('')}
-                </svg>
-            `;
-
-            container.innerHTML = svg;
-
-            // Events
-            $$('.metro-node', container).forEach(node => {
-                node.addEventListener('click', () => {
-                    const coords = node.dataset.coords.split(',').map(Number);
-                    const name = node.dataset.name;
-
-                    $('#metro-overlay').hidden = true;
-                    map.flyTo(coords, 16, { duration: 1.5 });
-
-                    L.popup()
-                        .setLatLng(coords)
-                        .setContent(`<div class="popup-vibe"><strong>${escapeHtml(name)}</strong><br>${escapeHtml(i18n.t('metro_station'))}</div>`)
-                        .openOn(map);
-                });
-            });
         }
-
-        return { render };
-    })();
-
-    // Initialize metro map when overlay opens
-    $$('.js-metro-btn').forEach(btn => btn.addEventListener('click', () => {
-        $('#metro-overlay').hidden = false;
-        MetroMap.render();
-    }));
-
-    $('#metro-close-btn').addEventListener('click', () => {
-        $('#metro-overlay').hidden = true;
-    });
-
-    $('#metro-overlay').addEventListener('click', (e) => {
-        if (e.target.id === 'metro-overlay') $('#metro-overlay').hidden = true;
-    });
-
-    // ============================================================
-    // External: parser hook (kept for compatibility)
-    // ============================================================
-
-    window.parseTelegramPost = function (text) {
-        const found = state.places.find(p => text.toLowerCase().includes(p.name.toLowerCase()));
-        if (!found) return;
-        const event = {
-            ...found,
-            name: `Событие: ${found.name}`,
-            description: text,
-            isEvent: true,
-            lastUpdate: Date.now()
-        };
-        delete event.marker;
-        state.events.push(event);
-        Storage.saveEvents(state.events);
-        renderMarkers();
-        renderEvents();
-        Toast.show(i18n.t('toast_update'), '✨');
     };
 
-    // ============================================================
-    // Live updates: simulate a heartbeat (refresh "online" + feed times)
-    // ============================================================
-
-    setInterval(() => {
-        renderPulse();
-        // Re-render feed times every minute (only if visible)
-        const feed = $('#feed');
-        if (feed && document.hasFocus()) {
-            renderFeed();
-        }
-    }, 30000);
-
-    // ============================================================
-    // Listen for storage changes (admin panel sync)
-    // ============================================================
-
-    window.addEventListener('storage', e => {
-        if (e.key === STORAGE_KEY) {
-            state.places = Storage.loadPlaces();
-            renderMarkers();
-            renderHotList();
-            renderTopList();
-            renderPulse();
-            Toast.show(i18n.t('toast_update'), '🔄');
-        } else if (e.key === EVENTS_KEY) {
-            state.events = Storage.loadEvents();
-            renderMarkers();
-            renderEvents();
-        } else if (e.key && e.key.startsWith('vibecity_chat:')) {
-            // Синхронизация чата между вкладками
-            if (state.currentPlace && e.key === 'vibecity_chat:' + state.currentPlace.name) {
-                Chat.render(state.currentPlace);
-            }
-        }
-    });
-
-    // ============================================================
-    // Auth module
-    // ============================================================
+    let regAvatar = null;
 
     const Auth = {
-        selectedAvatar: null,
-        avatars: [],
-
         init() {
-            if (!state.user) {
-                this.showRegistration();
-            } else {
-                this.updateUI();
-            }
-
-            $('#register-submit-btn').addEventListener('click', () => this.handleRegister());
-            $('#reg-name').addEventListener('keydown', e => {
-                if (e.key === 'Enter') this.handleRegister();
+            $('#register-form').addEventListener('submit', e => {
+                e.preventDefault();
+                this.register();
             });
-
-            // Clear validation error as soon as the user types
-            ['#reg-name', '#edit-name'].forEach(sel => {
-                const input = $(sel);
-                if (input) input.addEventListener('input', () => input.classList.remove('is-invalid'));
-            });
-
-            // Allow selecting avatar (плитка загрузки обрабатывается отдельно)
-            $('#avatar-grid').addEventListener('click', (e) => {
-                const option = e.target.closest('.avatar-option');
-                if (option && option.dataset.url) {
-                    $$('.avatar-option').forEach(el => el.classList.remove('is-selected'));
-                    option.classList.add('is-selected');
-                    this.selectedAvatar = option.dataset.url;
-                }
-            });
-
-            // Google Sign-In Initialization
-            this.initGoogleAuth();
-
-            // Logout button
-            $('#logout-btn').addEventListener('click', () => this.logout());
-        },
-
-        logout() {
-            if (!confirm(i18n.t('logout_confirm'))) return;
-
-            // Clear Google session if active
-            if (state.user && state.user.authMethod === 'google' && typeof google !== 'undefined') {
-                google.accounts.id.disableAutoSelect();
-            }
-
-            // Clear state and storage
-            state.user = null;
-            Storage.saveUser(null);
-            
-            // Show registration again
-            closeProfile();
-            this.showRegistration();
-            
-            Toast.show(i18n.t('logged_out'), '👋');
-        },
-
-        initGoogleAuth() {
-            if (typeof google === 'undefined') {
-                setTimeout(() => this.initGoogleAuth(), 500);
-                return;
-            }
-
-            // Clear previous button if any
-            const btnContainer = document.getElementById("google-signin-btn");
-            if (btnContainer) btnContainer.innerHTML = '';
-
-            google.accounts.id.initialize({
-                client_id: "967135382385-eghfamejucht6odhrlrv53h8dc0gddgm.apps.googleusercontent.com",
-                callback: (res) => this.handleGoogleResponse(res)
-            });
-
-            google.accounts.id.renderButton(
-                btnContainer,
-                { 
-                    theme: state.theme === 'dark' ? "filled_black" : "outline", 
-                    size: "large", 
-                    width: 280, 
-                    text: "continue_with",
-                    locale: state.lang // Устанавливаем язык кнопки Google
-                }
-            );
-        },
-
-        handleGoogleResponse(response) {
-            try {
-                // Декодируем JWT токен от Google (на клиенте)
-                const base64Url = response.credential.split('.')[1];
-                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
-                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-                }).join(''));
-
-                const user = JSON.parse(jsonPayload);
-                
-                // Сохраняем данные из Google в наш профиль
-                state.user = {
-                    name: user.name,
-                    avatar: user.picture,
-                    email: user.email,
-                    regDate: Date.now(),
-                    authMethod: 'google'
-                };
-
-                Storage.saveUser(state.user);
-                this.updateUI();
-                $('#register-overlay').hidden = true;
-                
-                Toast.show(`${i18n.t('welcome_short')}, ${user.given_name}!`, '🚀');
-            } catch (e) {
-                console.error("Google Auth Error:", e);
-                Toast.show(i18n.t('google_error'), "❌");
-            }
+            if (!state.user) this.showRegistration();
+            syncAvatars();
         },
 
         showRegistration() {
-            const overlay = $('#register-overlay');
-            overlay.hidden = false;
-
-            // Generate random avatars
-            const grid = $('#avatar-grid');
-            const seeds = ['Felix', 'Aneka', 'Milo', 'Max', 'Luna', 'Jack', 'Zoe', 'Leo'];
-            this.avatars = seeds.map(s => `https://api.dicebear.com/7.x/avataaars/svg?seed=${s + Math.random()}`);
-
-            grid.innerHTML = this.avatars.map((url, i) => `
-                <div class="avatar-option ${i === 0 ? 'is-selected' : ''}" data-url="${url}">
-                    <img src="${url}" alt="Avatar ${i}">
-                </div>
-            `).join('');
-
-            // Плитка «Своё фото» первой в сетке
-            const uploadTile = makeUploadTile(dataUrl => {
-                let custom = grid.querySelector('.avatar-option--custom');
-                if (!custom) {
-                    custom = document.createElement('div');
-                    custom.className = 'avatar-option avatar-option--custom';
-                    uploadTile.after(custom);
-                }
-                custom.dataset.url = dataUrl;
-                custom.innerHTML = `<img src="${dataUrl}" alt="Avatar">`;
-                $$('.avatar-option', grid).forEach(el => el.classList.remove('is-selected'));
-                custom.classList.add('is-selected');
-                this.selectedAvatar = dataUrl;
-            });
-            grid.prepend(uploadTile);
-
-            this.selectedAvatar = this.avatars[0];
-            refreshIcons();
+            mountAvatarPicker($('#avatar-grid'), null, url => { regAvatar = url; });
+            $('#reg-name').value = '';
+            setFieldError('reg-name', false);
+            Dialog.open($('#register-overlay'));
+            GoogleAuth.mount();
         },
 
-        handleRegister() {
-            const nameInput = $('#reg-name');
-            const name = nameInput.value.trim().replace(/\s+/g, ' ');
+        register() {
+            const name = cleanName($('#reg-name').value);
+            if (name.length < 2) { setFieldError('reg-name', true); return; }
+            state.user = { name, avatar: regAvatar || DEFAULT_AVATAR, regDate: Date.now(), notificationsEnabled: false };
+            persist.user();
+            syncAvatars();
+            Dialog.close($('#register-overlay'));
+            Toast.show(`${t('hello')}, ${name}!`, 'hand');
+        },
 
-            if (name.length < 2) {
-                nameInput.classList.add('is-invalid');
-                Toast.show(i18n.t('reg_name_error'), '🤔');
-                return;
+        async logout() {
+            const ok = await Dialog.confirm({ title: t('logout_confirm'), text: t('logout_text'), okLabel: t('logout') });
+            if (!ok) return;
+            if (state.user && state.user.authMethod === 'google' && window.google && google.accounts && google.accounts.id) {
+                google.accounts.id.disableAutoSelect();
             }
-
-            state.user = {
-                name: name,
-                avatar: this.selectedAvatar,
-                regDate: Date.now()
-            };
-
-            Storage.saveUser(state.user);
-            this.updateUI();
-
-            $('#register-overlay').hidden = true;
-            Toast.show(`${i18n.t('hello')}, ${name}!`, '👋');
-        },
-
-        updateUI() {
-            if (!state.user) return;
-            const nameEls = $$('#user-name');
-            const avatarEls = $$('.profile-btn__img, #user-avatar-big');
-
-            nameEls.forEach(el => el.textContent = state.user.name);
-            avatarEls.forEach(el => el.src = state.user.avatar);
+            // Vote counts stay (they are the city's data); personal markers and history go
+            state.user = null;
+            state.myVotes = [];
+            allPlaces().forEach(p => { p.myVibe = null; });
+            persist.user();
+            persist.myVotes();
+            persist.places();
+            persist.events();
+            if (state.current) renderDetail();
+            syncAvatars();
+            Dialog.close($('#profile-overlay'));
+            Toast.show(t('logged_out'), 'hand');
+            setTimeout(() => this.showRegistration(), 280);
         }
     };
 
     // ============================================================
-    // Metro Map Data & Markers
+    // Metro: schematic built from real coordinates + map labels
     // ============================================================
 
-    const METRO_LINES = [
-        {
-            id: 'chilanzar',
-            color: '#ef4444',
-            label: 'Chilonzor',
-            stations: [
-                { name: 'Chinor', x: 50, y: 550, coords: [41.2222, 69.1950], transfer: 'halqa', labelPos: 'left' },
-                { name: 'Yangihayot', x: 100, y: 500, coords: [41.2350, 69.2050], labelPos: 'left' },
-                { name: 'Chilonzor', x: 150, y: 450, coords: [41.2730, 69.2085], labelPos: 'left' },
-                { name: 'Novza', x: 200, y: 400, coords: [41.2858, 69.2131], labelPos: 'left' },
-                { name: 'Bunyodkor', x: 250, y: 350, coords: [41.3031, 69.2405], labelPos: 'left' },
-                { name: 'Paxtakor', x: 350, y: 250, coords: [41.3125, 69.2625], transfer: 'uzbekistan', labelPos: 'top' },
-                { name: 'Mustaqillik', x: 450, y: 250, coords: [41.3150, 69.2700], labelPos: 'top' },
-                { name: 'Amir Temur', x: 550, y: 250, coords: [41.3111, 69.2789], transfer: 'yunusabad', labelPos: 'top' },
-                { name: 'Hamid Olimjon', x: 650, y: 200, coords: [41.3210, 69.2890], labelPos: 'top' },
-                { name: 'B.I.Yuli', x: 750, y: 150, coords: [41.3260, 69.3270], labelPos: 'right' }
-            ]
-        },
-        {
-            id: 'uzbekistan',
-            color: '#3b82f6',
-            label: 'Oʻzbekiston',
-            stations: [
-                { name: 'Beruniy', x: 100, y: 100, coords: [41.3450, 69.2050], labelPos: 'left' },
-                { name: 'Tinchlik', x: 150, y: 150, coords: [41.3380, 69.2180], labelPos: 'left' },
-                { name: 'Chorsu', x: 200, y: 200, coords: [41.3264, 69.2292], labelPos: 'left' },
-                { name: 'A.Navoiy', x: 350, y: 250, coords: [41.3140, 69.2580], transfer: 'chilanzar', labelPos: 'bottom' },
-                { name: 'Kosmonavtlar', x: 450, y: 350, coords: [41.3065, 69.2650], labelPos: 'right' },
-                { name: 'Oybek', x: 550, y: 450, coords: [41.2980, 69.2750], transfer: 'yunusabad', labelPos: 'bottom' },
-                { name: 'Toshkent', x: 650, y: 500, coords: [41.3010, 69.2880], labelPos: 'right' },
-                { name: 'Doʻstlik', x: 750, y: 550, coords: [41.2950, 69.3180], transfer: 'halqa', labelPos: 'right' }
-            ]
-        },
-        {
-            id: 'yunusabad',
-            color: '#10b981',
-            label: 'Yunusobod',
-            stations: [
-                { name: 'Turkiston', x: 550, y: 50, coords: [41.3650, 69.2900], labelPos: 'right' },
-                { name: 'Yunusobod', x: 550, y: 100, coords: [41.3550, 69.2880], labelPos: 'right' },
-                { name: 'Bodomzor', x: 550, y: 150, coords: [41.3420, 69.2850], labelPos: 'right' },
-                { name: 'Minor', x: 550, y: 200, coords: [41.3280, 69.2820], labelPos: 'right' },
-                { name: 'Y.Rajabiy', x: 550, y: 250, coords: [41.3115, 69.2795], transfer: 'chilanzar', labelPos: 'right' },
-                { name: 'Ming Oʻrik', x: 550, y: 450, coords: [41.3000, 69.2755], transfer: 'uzbekistan', labelPos: 'left' }
-            ]
-        },
-        {
-            id: 'halqa',
-            color: '#f59e0b',
-            label: 'Halqa (Circle)',
-            stations: [
-                { name: 'Doʻstlik-2', x: 760, y: 585, coords: [41.2930, 69.3205], transfer: 'uzbekistan', labelPos: 'right' },
-                { name: 'Tuzel', x: 700, y: 620, coords: [41.2820, 69.3370], labelPos: 'top' },
-                { name: 'Yashnobod', x: 640, y: 645, coords: [41.2725, 69.3425], labelPos: 'bottom' },
-                { name: 'Rohat', x: 580, y: 655, coords: [41.2630, 69.3390], labelPos: 'top' },
-                { name: 'Oʻzgarish', x: 520, y: 660, coords: [41.2545, 69.3325], labelPos: 'bottom' },
-                { name: 'Qoʻyliq', x: 460, y: 660, coords: [41.2460, 69.3245], labelPos: 'top' },
-                { name: 'Matonat', x: 400, y: 660, coords: [41.2410, 69.3115], labelPos: 'bottom' },
-                { name: 'Qiyot', x: 340, y: 655, coords: [41.2365, 69.2985], labelPos: 'top' },
-                { name: 'Tolariq', x: 280, y: 648, coords: [41.2325, 69.2855], labelPos: 'bottom' },
-                { name: 'Xonobod', x: 220, y: 638, coords: [41.2285, 69.2725], labelPos: 'top' },
-                { name: 'Quruvchilar', x: 160, y: 622, coords: [41.2250, 69.2595], labelPos: 'bottom' },
-                { name: 'Turon', x: 105, y: 600, coords: [41.2220, 69.2465], labelPos: 'left' },
-                { name: 'Qipchoq', x: 65, y: 575, coords: [41.2200, 69.2335], labelPos: 'right' },
-                { name: 'Chinor', x: 50, y: 550, coords: [41.2222, 69.1950], transfer: 'chilanzar', hideLabel: true }
-            ]
-        }
-    ];
+    const MetroMap = (() => {
+        const W = 1000;
+        const PAD = { x: 120, y: 40 };
+        const allStations = METRO_LINES.flatMap(l => l.stations);
+        // Geographic layout with a radial "fisheye" around the centre: the
+        // dense interchange core gets room for labels, the outskirts stay compact.
+        const centre = VC.TASHKENT_CENTER;
+        const kx = Math.cos(centre[0] * Math.PI / 180);
+        const raw = allStations.map(s => [(s[2] - centre[1]) * kx, centre[0] - s[1]]);
+        const maxR = Math.max(...raw.map(([x, y]) => Math.hypot(x, y)));
+        const warp = ([x, y]) => {
+            const r = Math.hypot(x, y);
+            if (!r) return [0, 0];
+            const k = maxR * Math.pow(r / maxR, 0.6) / r;
+            return [x * k, y * k];
+        };
+        const warped = raw.map(warp);
+        const minX = Math.min(...warped.map(p => p[0])), maxX = Math.max(...warped.map(p => p[0]));
+        const minY = Math.min(...warped.map(p => p[1])), maxY = Math.max(...warped.map(p => p[1]));
+        const scale = (W - PAD.x * 2) / (maxX - minX);
+        const H = Math.round((maxY - minY) * scale + PAD.y * 2);
+        const project = (lat, lng) => {
+            const [x, y] = warp([(lng - centre[1]) * kx, centre[0] - lat]);
+            return [+(PAD.x + (x - minX) * scale).toFixed(1), +(PAD.y + (y - minY) * scale).toFixed(1)];
+        };
+        const stationByName = new Map();
+        METRO_LINES.forEach(line => line.stations.forEach(s => stationByName.set(s[0], { line, s })));
 
-    let metroLayer = L.layerGroup();
-
-    function renderMetroMarkers() {
-        if (!map.getPane('metroPane')) {
-            map.createPane('metroPane');
-            map.getPane('metroPane').style.zIndex = 250;
+        function labelAttrs(x, y, side) {
+            switch (side) {
+                case 'l': return { x: x - 12, y: y + 4, anchor: 'end' };
+                case 't': return { x, y: y - 12, anchor: 'middle' };
+                case 'b': return { x, y: y + 20, anchor: 'middle' };
+                default: return { x: x + 12, y: y + 4, anchor: 'start' };
+            }
         }
 
-        metroLayer.clearLayers();
+        function render() {
+            const container = $('#metro-map-svg-container');
+            const transfers = METRO_TRANSFERS.map(([a, b]) => {
+                const A = stationByName.get(a), B = stationByName.get(b);
+                if (!A || !B) return '';
+                const [x1, y1] = project(A.s[1], A.s[2]);
+                const [x2, y2] = project(B.s[1], B.s[2]);
+                return `<line class="metro__transfer" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+            }).join('');
 
-        METRO_LINES.forEach(line => {
-            line.stations.forEach(s => {
-                if (s.hideLabel) return; // станция уже отмечена другой линией
-                const icon = L.divIcon({
-                    className: 'metro-label-marker',
-                    html: `
-                        <div style="display: flex; align-items: center; gap: 4px; pointer-events: none;">
-                            <div style="width: 6px; height: 6px; background: ${line.color}; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 2px rgba(0,0,0,0.3);"></div>
-                            <span style="
-                                font-family: 'Inter', sans-serif; 
-                                font-size: 12px; 
-                                font-weight: 600; 
-                                color: var(--text-secondary); 
-                                text-shadow: 0 0 4px var(--bg-panel);
-                                white-space: nowrap;
-                                opacity: 0.7;
-                                pointer-events: none;
-                            ">${s.name}</span>
-                        </div>
-                    `,
-                    iconSize: [0, 0],
-                    iconAnchor: [0, 0]
-                });
+            const lines = METRO_LINES.map(line => {
+                const pts = line.stations.map(s => project(s[1], s[2]).join(',')).join(' ');
+                return `<polyline class="metro__line" points="${pts}" stroke="${line.color}"/>`;
+            }).join('');
 
-                L.marker(s.coords, { 
-                    icon: icon,
-                    pane: 'metroPane',
-                    interactive: false 
-                }).addTo(metroLayer);
-            });
+            const stations = METRO_LINES.map(line => line.stations.map(s => {
+                const [x, y] = project(s[1], s[2]);
+                const l = labelAttrs(x, y, s[3]);
+                return `
+                    <g class="metro__station" role="button" tabindex="0" data-name="${escapeHtml(s[0])}"
+                        aria-label="${escapeHtml(s[0])} — ${escapeHtml(line.name[state.lang] || line.name.en)}">
+                        <circle cx="${x}" cy="${y}" r="13" class="metro__hit"/>
+                        <circle cx="${x}" cy="${y}" r="5.5" class="metro__dot" stroke="${line.color}"/>
+                        <text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}" class="metro__label">${escapeHtml(s[0])}</text>
+                    </g>`;
+            }).join('')).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" class="metro__svg" role="img" aria-label="${escapeHtml(t('metro_map'))}">
+                    ${transfers}${lines}${stations}
+                </svg>`;
+
+            $('#metro-legend').innerHTML = METRO_LINES.map(line =>
+                `<li><span class="metro-legend__swatch" style="background:${line.color}"></span>${escapeHtml(line.name[state.lang] || line.name.en)}</li>`).join('');
+        }
+
+        function goTo(name) {
+            const entry = stationByName.get(name);
+            if (!entry) return;
+            const coords = [entry.s[1], entry.s[2]];
+            Dialog.close($('#metro-overlay'));
+            if (isCompact()) closeSheets();
+            flyToVisible(coords, 16);
+            new SmartPopup({ closeButton: false })
+                .setLatLng(coords)
+                .setContent(`<div class="popup"><p class="popup__title">${escapeHtml(name)}</p><p class="popup__meta">${icon('tram-front')}${escapeHtml(t('metro_station'))} · ${escapeHtml(entry.line.name[state.lang] || entry.line.name.en)}</p></div>`)
+                .openOn(map);
+        }
+
+        const container = $('#metro-map-svg-container');
+        container.addEventListener('click', e => {
+            const st = e.target.closest('.metro__station');
+            if (st) goTo(st.dataset.name);
+        });
+        container.addEventListener('keydown', e => {
+            const st = e.target.closest('.metro__station');
+            if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(st.dataset.name); }
         });
 
-        // Первоначальная проверка зума
-        updateMetroVisibility();
-    }
+        // Station dots on the map (labels appear when zoomed in)
+        const layer = L.layerGroup();
+        map.createPane('metroPane').style.zIndex = 450;
+        const seen = new Set();
+        METRO_LINES.forEach(line => line.stations.forEach(s => {
+            if (seen.has(s[0])) return;
+            seen.add(s[0]);
+            L.marker([s[1], s[2]], {
+                pane: 'metroPane',
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({
+                    className: 'metro-pin',
+                    html: `<span class="metro-pin__dot" style="--line:${line.color}"></span><span class="metro-pin__label">${escapeHtml(s[0])}</span>`,
+                    iconSize: [0, 0],
+                    iconAnchor: [0, 0]
+                })
+            }).addTo(layer);
+        }));
 
-    function updateMetroVisibility() {
-        if (map.getZoom() >= 13) {
-            if (!map.hasLayer(metroLayer)) metroLayer.addTo(map);
-        } else {
-            if (map.hasLayer(metroLayer)) map.removeLayer(metroLayer);
+        function syncZoom() {
+            const z = map.getZoom();
+            if (z >= 13) { if (!map.hasLayer(layer)) layer.addTo(map); }
+            else if (map.hasLayer(layer)) map.removeLayer(layer);
+            map.getContainer().classList.toggle('show-metro-labels', z >= 15);
         }
+        map.on('zoomend', syncZoom);
+        syncZoom();
+
+        return { render, open() { render(); Dialog.open($('#metro-overlay')); } };
+    })();
+
+    // ============================================================
+    // Render everything that depends on data or language
+    // ============================================================
+
+    function renderAll() {
+        renderMarkers();
+        renderPulse();
+        renderTopList();
+        renderHotList();
+        renderFeed();
+        renderEvents();
     }
 
-    // Слушатель изменения зума
-    map.on('zoomend', updateMetroVisibility);
+    // ============================================================
+    // Wiring
+    // ============================================================
+
+    $$('.js-theme-toggle').forEach(b => b.addEventListener('click', toggleTheme));
+    $('#theme-toggle-profile').addEventListener('click', toggleTheme);
+    $('#notif-toggle-profile').addEventListener('click', () => Notifications.toggle());
+    $$('.js-lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+    $$('.js-profile-btn').forEach(b => b.addEventListener('click', openProfile));
+    $$('.js-metro-btn').forEach(b => b.addEventListener('click', () => MetroMap.open()));
+    $$('.js-locate-btn').forEach(b => b.addEventListener('click', locate));
+    $('#profile-close-btn').addEventListener('click', () => Dialog.close($('#profile-overlay')));
+    $('#metro-close-btn').addEventListener('click', () => Dialog.close($('#metro-overlay')));
+    $('#logout-btn').addEventListener('click', () => Auth.logout());
+    $('#back-btn').addEventListener('click', () => {
+        showDefaultView();
+        if (isCompact()) setSheet(panels.right, 'full');
+    });
+    $('#toggle-left').addEventListener('click', () => toggleDesktopPanel('left'));
+    $('#toggle-right').addEventListener('click', () => toggleDesktopPanel('right'));
+
+    $$('.tab').forEach(tab => tab.addEventListener('click', () => {
+        const which = tab.dataset.tab;
+        if (which === 'map') { closeSheets(); return; }
+        if (which === 'pulse') {
+            if (panels.left.dataset.sheet === 'full') closeSheets(); else openSheet('left', 'full');
+            return;
+        }
+        if (state.current) showDefaultView();
+        if (panels.right.dataset.sheet === 'full') closeSheets(); else openSheet('right', 'full');
+    }));
+
+    Object.values(panels).forEach(attachSheetDrag);
+
+    // Tap on empty map: desktop returns to the list, compact closes sheets
+    map.on('click', () => {
+        Search.close();
+        if (isCompact()) {
+            if (state.current) showDefaultView();
+            closeSheets();
+        } else if (state.current) {
+            showDefaultView();
+        }
+    });
+
+    // Escape with no dialog open: leave the place detail
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || document.querySelector('.overlay.is-open')) return;
+        if (document.activeElement === $('#search')) return;
+        if (state.current) {
+            showDefaultView();
+            if (isCompact()) closeSheets();
+        }
+    });
+
+    // Cross-tab sync (admin panel, another map tab)
+    window.addEventListener('storage', e => {
+        if (e.key === KEYS.places || e.key === KEYS.events) {
+            const currentName = state.current && state.current.name;
+            const currentIsEvent = state.current && state.current.isEvent;
+            state.places = VC.Store.loadPlaces();
+            state.events = VC.Store.loadEvents();
+            renderAll();
+            if (currentName) {
+                const fresh = currentIsEvent ? state.events.find(p => p.name === currentName) : state.places.find(p => p.name === currentName);
+                if (fresh) { state.current = fresh; renderDetail(); refreshMarker(fresh); }
+                else showDefaultView();
+            }
+            Toast.show(t('toast_update'), 'refresh-cw');
+        } else if (e.key === KEYS.user) {
+            state.user = loadUser();
+            syncAvatars();
+            if (!state.user && !Dialog.isOpen($('#register-overlay'))) Auth.showRegistration();
+        } else if (e.key === KEYS.myVotes) {
+            state.myVotes = loadMyVotes();
+        } else if (e.key === KEYS.theme && (e.newValue === 'dark' || e.newValue === 'light')) {
+            applyTheme(e.newValue);
+        } else if (e.key && state.current && e.key === Chat.key(state.current)) {
+            Chat.render(state.current);
+        }
+    });
+
+    // Public hook kept for compatibility: create a local event from a Telegram post
+    window.parseTelegramPost = function (text) {
+        const [found] = VC.findPlacesInText(text, state.places);
+        if (!found) return null;
+        const event = VC.createEvent({
+            place: found,
+            title: VC.extractEventTitle(text) || found.name,
+            description: text
+        });
+        state.events.push(event);
+        persist.events();
+        renderAll();
+        Toast.show(t('toast_update'), 'sparkles');
+        return event;
+    };
+
+    // Keep relative times fresh, expire local events, refresh live data
+    setInterval(() => {
+        const before = state.events.length;
+        state.events = state.events.filter(e => !e.expiresAt || e.expiresAt > Date.now());
+        if (state.events.length !== before) { persist.events(); renderMarkers(); }
+        renderFeed();
+        renderEvents();
+        renderPulse();
+    }, 60000);
+    setInterval(() => { Weather.load(false); Afisha.load(); }, 30 * 60000);
 
     // ============================================================
     // Init
     // ============================================================
 
-    function init() {
-        Perf.init(); // Detect device power first
-        Weather.init(); // Load weather
-        Auth.init();
-        Afisha.init(); // Живые события с Afisha.uz
-        // Сохраняем базу мест (первый запуск + результаты миграции координат/фото)
-        Storage.savePlaces(state.places);
-        renderMarkers();
-        renderMetroMarkers();
-        renderHotList();
-        renderTopList();
-        renderPulse();
-        renderFeed();
-        renderEvents();
-        showDefaultView();
-        i18n.updateDOM();
-        refreshIcons();
+    function openSharedPlace(name) {
+        if (!name) return;
+        const place = findPlace(name);
+        if (place) setTimeout(() => selectPlace(place), 250);
+        else { updateUrl(null); Toast.show(t('place_not_found'), 'search'); }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
+    function init() {
+        const sharedPlace = new URLSearchParams(window.location.search).get('place');
+        applyTheme(state.theme);
+        applyTranslations();
+        hydrateStaticIcons();
+        syncPanelAccessibility();
+        syncTabs();
+        renderAll();
+        openSharedPlace(sharedPlace);
+        Auth.init();
+        Weather.load();
+        Afisha.load();
     }
+
+    init();
 })();

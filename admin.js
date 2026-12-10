@@ -1,556 +1,624 @@
-// ===== ADMIN PANEL — VibeCity =====
+/* ============================================================
+   VibeCity — admin panel
+   Data lives in this browser's localStorage (shared with the map via shared.js).
+   PINs only gate the UI on this device; they are not a security boundary.
+   ============================================================ */
+(() => {
+    'use strict';
 
-// Уровни доступа: PIN → роль
-//  owner  — полный доступ (всё, включая удаление и сброс данных)
-//  editor — только добавление/редактирование мест и запуск ивентов
-const ADMIN_PINS = {
-    '1234': 'owner',
-    '7777': 'editor'
-};
-let adminRole = null;
+    const VC = window.VC;
+    const $ = sel => document.querySelector(sel);
 
-const STORAGE_KEY = 'vibecity_places';
-const EVENTS_KEY = 'vibecity_events';
+    // Access levels: owner — everything; editor — add/edit places and launch events.
+    const ADMIN_PINS = { '1234': 'owner', '7777': 'editor' };
+    const SESSION_KEY = 'vibecity_admin';
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MS = 30000;
 
-// Дефолтные данные (если localStorage пуст)
-const DEFAULT_PLACES = [
-    {
-        name: "Бродвей (Сайилгох)", coords: [41.3126, 69.2746], category: "Развлечения",
-        description: "Пешеходная улица с уличными художниками и стритфудом.",
-        image: "",
-        fire: 24, dead: 1, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 15
-    },
-    {
-        name: "Magic City", coords: [41.3036, 69.2450], category: "Развлечения",
-        description: "Тематический парк с замком и поющими фонтанами.",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Magic_city_tungi_ko%27rinishi.jpg/960px-Magic_city_tungi_ko%27rinishi.jpg",
-        fire: 15, dead: 2, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 40
-    },
-    {
-        name: "Ташкент Сити", coords: [41.3165, 69.2484], category: "Парк",
-        description: "Современный парк с небоскребами и планетарием.",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Tashkent_city_8.jpg/960px-Tashkent_city_8.jpg",
-        fire: 8, dead: 0, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 5
-    },
-    {
-        name: "Minor Mosque", coords: [41.3345, 69.2770], category: "Культура",
-        description: "Белоснежная мечеть на берегу канала.",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Minor_Mosque_Tashkent.jpg/960px-Minor_Mosque_Tashkent.jpg",
-        fire: 4, dead: 0, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 120
-    },
-    {
-        name: "Chorsu Bazaar", coords: [41.3262, 69.2369], category: "Шопинг",
-        description: "Исторический базар под огромным куполом.",
-        image: "", fire: 10, dead: 1, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 30
-    },
-    {
-        name: "Amir Temur Square", coords: [41.3111, 69.2789], category: "Культура",
-        description: "Сквер в центре города с памятником Тамерлану.",
-        image: "", fire: 5, dead: 2, crying: 0, myVibe: null, lastUpdate: Date.now() - 1000 * 60 * 60
-    }
-];
-
-// ===== СОСТОЯНИЕ =====
-let places = [];
-let events = [];
-let adminMap = null;
-let pickerMap = null;
-let pickerMarker = null;
-
-// ===== ЗАГРУЗКА / СОХРАНЕНИЕ =====
-function loadPlaces() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    places = saved ? JSON.parse(saved) : [...DEFAULT_PLACES];
-}
-
-function savePlaces() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
-}
-
-function loadEvents() {
-    const saved = localStorage.getItem(EVENTS_KEY);
-    events = saved ? JSON.parse(saved) : [];
-}
-
-function saveEvents() {
-    localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
-}
-
-// ===== УТИЛИТЫ =====
-function getStatus(place) {
-    const total = place.fire + place.dead + place.crying;
-    if (total === 0) return 'mid';
-    if (place.fire / total >= 0.6 && place.fire >= 5) return 'fire';
-    if (place.dead > place.fire) return 'dead';
-    return 'mid';
-}
-
-function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-// ===== PIN АВТОРИЗАЦИЯ =====
-function initAuth() {
-    const lockScreen = document.getElementById('lock-screen');
-    const adminApp = document.getElementById('admin-app');
-    const pinInput = document.getElementById('pin-input');
-    const pinSubmit = document.getElementById('pin-submit');
-
-    // Проверяем, авторизован ли уже
-    const savedRole = sessionStorage.getItem('vibecity_admin');
-    if (savedRole === 'owner' || savedRole === 'editor') {
-        adminRole = savedRole;
-        lockScreen.style.display = 'none';
-        adminApp.style.display = 'flex';
-        initAdmin();
-        return;
-    }
-
-    const tryLogin = () => {
-        const role = ADMIN_PINS[pinInput.value];
-        if (role) {
-            adminRole = role;
-            sessionStorage.setItem('vibecity_admin', role);
-            lockScreen.style.display = 'none';
-            adminApp.style.display = 'flex';
-            initAdmin();
-        } else {
-            pinInput.style.borderColor = '#ef4444';
-            pinInput.value = '';
-            pinInput.placeholder = 'Неверный PIN';
-            setTimeout(() => {
-                pinInput.style.borderColor = '';
-                pinInput.placeholder = '••••';
-            }, 1500);
-        }
+    const STATUS_META = {
+        fire: { label: 'Огонь', icon: 'flame' },
+        mid: { label: 'Норм', icon: 'meh' },
+        dead: { label: 'Глухо', icon: 'skull' }
+    };
+    const ERROR_TEXT = {
+        required: 'Обязательное поле',
+        too_long: 'Слишком длинное название',
+        duplicate: 'Место с таким названием уже есть',
+        out_of_bounds: 'Точка за пределами Ташкента',
+        invalid_url: 'Нужна ссылка http(s)://'
     };
 
-    pinSubmit.onclick = tryLogin;
-    pinInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') tryLogin();
-    });
-    pinInput.focus();
-}
+    let role = null;
+    let places = [];
+    let events = [];
+    let editingName = null;
+    let parseMatches = [];
+    let parseText = '';
 
-// ===== НАВИГАЦИЯ ПО ТАБАМ =====
-window.switchTab = function(tabId) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    // ---------- helpers ----------
 
-    document.getElementById('tab-' + tabId)?.classList.add('active');
-    document.querySelector(`[data-tab="${tabId}"]`)?.classList.add('active');
-
-    // Инвалидируем карты при переключении (баг Leaflet)
-    if (tabId === 'dashboard' && adminMap) {
-        setTimeout(() => adminMap.invalidateSize(), 100);
-    }
-    if (tabId === 'add-place' && pickerMap) {
-        setTimeout(() => pickerMap.invalidateSize(), 100);
-    }
-    // Список локаций мог измениться — обновляем селект
-    if (tabId === 'events') {
-        populateEventPlaces();
-    }
-};
-
-// ===== ИНИЦИАЛИЗАЦИЯ АДМИНКИ =====
-function applyRole() {
-    document.body.classList.add('role-' + adminRole);
-    const badge = document.querySelector('.sidebar-logo .badge');
-    if (badge) badge.textContent = adminRole === 'owner' ? 'OWNER' : 'EDITOR';
-}
-
-function initAdmin() {
-    applyRole();
-    loadPlaces();
-    loadEvents();
-
-    // Навигация
-    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
-        btn.onclick = () => switchTab(btn.dataset.tab);
-    });
-
-    // Выход
-    document.getElementById('logout-btn').onclick = () => {
-        sessionStorage.removeItem('vibecity_admin');
-        location.reload();
-    };
-
-    // Сброс данных к дефолтным
-    document.getElementById('reset-data-btn').onclick = () => {
-        if (adminRole !== 'owner') {
-            showToast('⛔ Сброс доступен только владельцу');
-            return;
+    const iconCache = new Map();
+    function icon(name, cls = '') {
+        const key = `${name}|${cls}`;
+        if (iconCache.has(key)) return iconCache.get(key);
+        let html = '';
+        const lib = window.lucide;
+        const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
+        if (lib && lib.icons && lib.icons[pascal]) {
+            const el = lib.createElement(lib.icons[pascal]);
+            el.setAttribute('aria-hidden', 'true');
+            el.setAttribute('class', `lucide lucide-${name}${cls ? ' ' + cls : ''}`);
+            html = el.outerHTML;
         }
-        if (confirm('Сбросить все данные к начальным? Это удалит все изменения.')) {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(EVENTS_KEY);
-            location.reload();
+        iconCache.set(key, html);
+        return html;
+    }
+
+    function hydrateIcons() {
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+    }
+
+    const esc = VC.escapeHtml;
+    const isOwner = () => role === 'owner';
+
+    let toastTimer;
+    function toast(msg, iconName = 'check') {
+        const el = $('#toast');
+        el.innerHTML = `${icon(iconName)}<span>${esc(msg)}</span>`;
+        el.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-show'), 2600);
+    }
+
+    function fmtDate(ts) {
+        return new Date(ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Always start a mutation from the freshest stored data, so votes cast on the
+    // map in another tab are never overwritten by a stale copy held here.
+    function reload() {
+        places = VC.Store.loadPlaces();
+        events = VC.Store.loadEvents();
+    }
+
+    function commitPlaces(mutator) {
+        reload();
+        const result = mutator(places);
+        VC.Store.savePlaces(places);
+        renderAll();
+        return result;
+    }
+
+    function commitEvents(mutator) {
+        reload();
+        const result = mutator(events);
+        VC.Store.saveEvents(events);
+        renderAll();
+        return result;
+    }
+
+    // ---------- confirm modal ----------
+
+    const Confirm = (() => {
+        const modal = $('#confirm-modal');
+        let resolver = null;
+        let lastFocus = null;
+        function close(result) {
+            modal.hidden = true;
+            if (resolver) resolver(result);
+            resolver = null;
+            if (lastFocus) lastFocus.focus();
         }
-    };
-
-    // Дашборд
-    updateDashboard();
-    initAdminMap();
-
-    // Таблица
-    renderTable();
-    document.getElementById('table-search').addEventListener('input', renderTable);
-
-    // Форма
-    initForm();
-
-    // Форма ивентов
-    initEventForm();
-
-    // Парсер
-    initParser();
-
-    // Рендер ивентов
-    renderEvents();
-
-    lucide.createIcons();
-}
-
-// ===== ДАШБОРД =====
-function updateDashboard() {
-    document.getElementById('stat-places').textContent = places.length;
-    document.getElementById('stat-fires').textContent = places.reduce((s, p) => s + p.fire, 0);
-    document.getElementById('stat-events').textContent = events.length;
-
-    const hottest = [...places].sort((a, b) => b.fire - a.fire)[0];
-    document.getElementById('stat-hottest').textContent = hottest ? hottest.name : '—';
-}
-
-function initAdminMap() {
-    if (adminMap) return;
-    adminMap = L.map('admin-map', { zoomControl: false }).setView([41.3, 69.27], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 20, attribution: '&copy; CartoDB &copy; OpenStreetMap'
-    }).addTo(adminMap);
-
-    // Ставим маркеры
-    places.forEach(p => {
-        L.circleMarker(p.coords, {
-            radius: Math.min(4 + p.fire, 16),
-            fillColor: getStatus(p) === 'fire' ? '#ff4500' : (getStatus(p) === 'dead' ? '#6b7280' : '#3b82f6'),
-            fillOpacity: 0.8,
-            color: 'transparent'
-        }).addTo(adminMap).bindPopup(`<b>${p.name}</b><br>🔥 ${p.fire}`);
-    });
-}
-
-// ===== ТАБЛИЦА МЕСТ =====
-function renderTable() {
-    const query = (document.getElementById('table-search')?.value || '').toLowerCase();
-    const tbody = document.getElementById('places-tbody');
-    tbody.innerHTML = '';
-
-    const filtered = places.filter(p => p.name.toLowerCase().includes(query));
-
-    filtered.forEach((place, idx) => {
-        const realIdx = places.indexOf(place);
-        const status = getStatus(place);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${realIdx + 1}</td>
-            <td><strong>${place.name}</strong></td>
-            <td>${place.category}</td>
-            <td>${place.fire}</td>
-            <td>${place.dead}</td>
-            <td><span class="table-status ${status}">${status === 'fire' ? '🔥 Fire' : (status === 'dead' ? '💀 Dead' : '😐 Mid')}</span></td>
-            <td>
-                <div class="table-actions">
-                    <button title="Редактировать" onclick="editPlace(${realIdx})"><i data-lucide="pencil"></i></button>
-                    <button title="Удалить" class="delete-btn" onclick="confirmDelete(${realIdx})"><i data-lucide="trash-2"></i></button>
-                </div>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    lucide.createIcons();
-}
-
-// ===== УДАЛЕНИЕ =====
-let deleteIdx = -1;
-
-window.confirmDelete = function(idx) {
-    if (adminRole !== 'owner') {
-        showToast('⛔ Удаление доступно только владельцу');
-        return;
-    }
-    deleteIdx = idx;
-    document.getElementById('confirm-title').textContent = `Удалить "${places[idx].name}"?`;
-    document.getElementById('confirm-modal').style.display = 'flex';
-};
-
-document.getElementById('confirm-yes').onclick = () => {
-    if (deleteIdx >= 0) {
-        const name = places[deleteIdx].name;
-        places.splice(deleteIdx, 1);
-        savePlaces();
-        renderTable();
-        updateDashboard();
-        showToast(`🗑 "${name}" удалено`);
-    }
-    document.getElementById('confirm-modal').style.display = 'none';
-    deleteIdx = -1;
-};
-
-document.getElementById('confirm-no').onclick = () => {
-    document.getElementById('confirm-modal').style.display = 'none';
-    deleteIdx = -1;
-};
-
-// ===== РЕДАКТИРОВАНИЕ =====
-window.editPlace = function(idx) {
-    const place = places[idx];
-    document.getElementById('edit-index').value = idx;
-    document.getElementById('f-name').value = place.name;
-    document.getElementById('f-category').value = place.category;
-    document.getElementById('f-lat').value = place.coords[0];
-    document.getElementById('f-lng').value = place.coords[1];
-    document.getElementById('f-desc').value = place.description || '';
-    document.getElementById('f-image').value = place.image || '';
-    document.getElementById('form-title').textContent = `Редактировать: ${place.name}`;
-
-    if (pickerMap && pickerMarker) {
-        pickerMarker.setLatLng(place.coords);
-        pickerMap.setView(place.coords, 15);
-    }
-
-    switchTab('add-place');
-};
-
-// ===== ФОРМА ДОБАВЛЕНИЯ =====
-function initForm() {
-    // Мини-карта для выбора координат
-    pickerMap = L.map('picker-map', { zoomControl: false }).setView([41.3, 69.27], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 20, attribution: '&copy; CartoDB &copy; OpenStreetMap'
-    }).addTo(pickerMap);
-
-    pickerMarker = L.marker([41.3, 69.27]).addTo(pickerMap);
-
-    pickerMap.on('click', (e) => {
-        const { lat, lng } = e.latlng;
-        document.getElementById('f-lat').value = lat.toFixed(4);
-        document.getElementById('f-lng').value = lng.toFixed(4);
-        pickerMarker.setLatLng([lat, lng]);
-    });
-
-    // Сабмит формы
-    document.getElementById('place-form').onsubmit = (e) => {
-        e.preventDefault();
-
-        const editIdx = parseInt(document.getElementById('edit-index').value);
-        const newPlace = {
-            name: document.getElementById('f-name').value.trim(),
-            coords: [
-                parseFloat(document.getElementById('f-lat').value),
-                parseFloat(document.getElementById('f-lng').value)
-            ],
-            category: document.getElementById('f-category').value,
-            description: document.getElementById('f-desc').value.trim(),
-            image: document.getElementById('f-image').value.trim(),
-            fire: 0,
-            dead: 0,
-            crying: 0,
-            myVibe: null,
-            lastUpdate: Date.now()
+        $('#confirm-yes').addEventListener('click', () => close(true));
+        $('#confirm-no').addEventListener('click', () => close(false));
+        modal.addEventListener('click', e => { if (e.target === modal) close(false); });
+        modal.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { e.preventDefault(); close(false); }
+            if (e.key === 'Tab') {
+                const a = $('#confirm-no'), b = $('#confirm-yes');
+                if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); }
+                else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
+            }
+        });
+        return {
+            ask(title, text, okLabel = 'Удалить') {
+                lastFocus = document.activeElement;
+                $('#confirm-title').textContent = title;
+                $('#confirm-text').textContent = text;
+                $('#confirm-yes').textContent = okLabel;
+                modal.hidden = false;
+                $('#confirm-no').focus();
+                return new Promise(resolve => { resolver = resolve; });
+            }
         };
+    })();
 
-        if (editIdx >= 0) {
-            // Сохраняем текущие голоса при редактировании
-            newPlace.fire = places[editIdx].fire;
-            newPlace.dead = places[editIdx].dead;
-            newPlace.crying = places[editIdx].crying;
-            places[editIdx] = newPlace;
-            showToast(`✏️ "${newPlace.name}" обновлено`);
-        } else {
-            places.push(newPlace);
-            showToast(`✅ "${newPlace.name}" добавлено`);
-        }
+    // ---------- auth ----------
 
-        savePlaces();
-        resetForm();
-        renderTable();
-        updateDashboard();
-        switchTab('places');
-    };
-}
-
-window.resetForm = function() {
-    document.getElementById('place-form').reset();
-    document.getElementById('edit-index').value = -1;
-    document.getElementById('form-title').textContent = 'Добавить место';
-};
-
-// ===== ФОРМА ИВЕНТОВ =====
-function populateEventPlaces() {
-    const select = document.getElementById('ev-place');
-    if (!select) return;
-    const current = select.value;
-    select.innerHTML = '<option value="">Выберите место...</option>' +
-        [...places]
-            .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-            .map(p => `<option value="${p.name.replace(/"/g, '&quot;')}">${p.name} · ${p.category}</option>`)
-            .join('');
-    select.value = current;
-}
-
-function initEventForm() {
-    populateEventPlaces();
-
-    document.getElementById('event-form').onsubmit = (e) => {
-        e.preventDefault();
-
-        const placeName = document.getElementById('ev-place').value;
-        const title = document.getElementById('ev-title').value.trim();
-        const desc = document.getElementById('ev-desc').value.trim();
-        const hours = parseInt(document.getElementById('ev-hours').value, 10) || 24;
-
-        const place = places.find(p => p.name === placeName);
-        if (!place || !title) {
-            showToast('Выбери локацию и укажи название');
+    function initAuth() {
+        const saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved === 'owner' || saved === 'editor') {
+            enter(saved);
             return;
         }
+        const form = $('#pin-form');
+        const input = $('#pin-input');
+        const error = $('#pin-error');
+        let attempts = 0;
+        let lockedUntil = 0;
 
-        events.push({
-            name: title,
-            originalPlace: place.name,
-            description: desc || `${title} — ${place.name}`,
-            coords: place.coords,
-            category: place.category,
-            isEvent: true,
-            fire: 0, dead: 0, crying: 0, myVibe: null,
-            createdAt: Date.now(),
-            lastUpdate: Date.now(),
-            expiresAt: Date.now() + hours * 60 * 60 * 1000
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(0, 4);
+            input.classList.remove('is-invalid');
+            error.textContent = '';
         });
 
-        saveEvents();
-        renderEvents();
-        updateDashboard();
-        document.getElementById('event-form').reset();
-        showToast(`✨ Ивент «${title}» запущен в «${place.name}»`);
-    };
-}
-
-// ===== ТЕЛЕГРАМ ПАРСЕР =====
-
-// Варианты названия места: полное, до скобок и внутри скобок.
-// "Oqtepa Lavash (Чиланзар)" -> ["oqtepa lavash (чиланзар)", "oqtepa lavash", "чиланзар"]
-function placeAliases(p) {
-    const names = [p.name];
-    const m = p.name.match(/^(.+?)\s*\((.+?)\)\s*$/);
-    if (m) names.push(m[1], m[2]);
-    return names.map(n => n.trim().toLowerCase()).filter(n => n.length >= 3);
-}
-
-// Название ивента = первые предложения поста (короткие «Внимание!» пропускаем)
-function extractEventTitle(text) {
-    const parts = text.split(/[.!?\n]/).map(s => s.trim()).filter(Boolean);
-    let title = '';
-    for (const p of parts) {
-        title = title ? title + '. ' + p : p;
-        if (title.length >= 15) break;
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const now = Date.now();
+            if (now < lockedUntil) {
+                error.textContent = `Слишком много попыток. Подождите ${Math.ceil((lockedUntil - now) / 1000)} с.`;
+                return;
+            }
+            const found = ADMIN_PINS[input.value];
+            if (found) {
+                sessionStorage.setItem(SESSION_KEY, found);
+                enter(found);
+                return;
+            }
+            attempts += 1;
+            if (attempts >= MAX_ATTEMPTS) {
+                attempts = 0;
+                lockedUntil = now + LOCKOUT_MS;
+                error.textContent = 'Слишком много попыток. Подождите 30 с.';
+            } else {
+                error.textContent = input.value.length < 4 ? 'Введите 4 цифры' : 'Неверный PIN';
+            }
+            input.classList.add('is-invalid');
+            input.value = '';
+            input.focus();
+        });
+        input.focus();
     }
-    if (!title) return 'Событие';
-    return title.length > 70 ? title.slice(0, 67) + '…' : title;
-}
 
-function initParser() {
-    document.getElementById('parse-btn').onclick = () => {
-        const text = document.getElementById('tg-text').value.trim();
-        if (!text) return showToast('Вставь текст поста');
+    function enter(newRole) {
+        role = newRole;
+        document.body.classList.add(`role-${role}`);
+        $('#role-badge').textContent = role === 'owner' ? 'OWNER' : 'EDITOR';
+        $('#lock-screen').hidden = true;
+        $('#admin-app').hidden = false;
+        initAdmin();
+    }
 
-        const lowerText = text.toLowerCase();
-        const matches = places.filter(p => placeAliases(p).some(a => lowerText.includes(a)));
+    // ---------- navigation ----------
 
-        const resultDiv = document.getElementById('parse-result');
-        const outputDiv = document.getElementById('parse-output');
+    const maps = {};
 
-        if (matches.length > 0) {
-            resultDiv.style.display = 'block';
-            outputDiv.innerHTML = `
-                <p class="form-hint">📌 Ивент: «${extractEventTitle(text)}»</p>
-            ` + matches.map(m => `
-                <div class="parse-match">
-                    <span>✨</span>
-                    <div>
-                        <strong>${m.name}</strong><br>
-                        <small>${m.category} · 🔥 ${m.fire}</small>
-                    </div>
-                    <button class="btn-primary" style="margin-left:auto; padding: 6px 14px; font-size: 12px;"
-                            onclick="createEventFromPost('${m.name.replace(/'/g, "\\'")}', '${text.replace(/'/g, "\\'").replace(/\n/g, ' ')}')">
-                        Создать ивент
-                    </button>
-                </div>
-            `).join('');
-        } else {
-            resultDiv.style.display = 'block';
-            outputDiv.innerHTML = '<p style="color:var(--text-secondary)">❌ Не нашли совпадений с базой мест. Попробуй упомянуть название из списка.</p>';
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(s => { s.hidden = s.id !== `tab-${tab}`; });
+        document.querySelectorAll('.nav-item[data-tab]').forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle('is-active', active);
+            if (active) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+        });
+        // Leaflet measures its container; maps created/updated while hidden need a resize.
+        requestAnimationFrame(() => {
+            if (tab === 'dashboard' && maps.overview) {
+                maps.overview.invalidateSize();
+                fitOverview();
+            }
+            if (tab === 'place-form' && maps.picker) {
+                maps.picker.invalidateSize();
+                syncPickerFromInputs(true);
+            }
+        });
+        if (tab === 'place-form' && !editingName) $('#f-name').focus({ preventScroll: true });
+        $('.content').scrollTop = 0;
+        window.scrollTo(0, 0);
+    }
+
+    // ---------- maps ----------
+
+    function makeMap(id) {
+        const map = L.map(id, { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: VC.TILES.options.maxZoom })
+            .setView(VC.TASHKENT_CENTER, 12);
+        map.attributionControl.setPrefix(false);
+        map._vcBase = VC.createBasemap(L, document.documentElement.dataset.theme).addTo(map);
+        return map;
+    }
+
+    function setMapsTheme(theme) {
+        [maps.overview, maps.picker].filter(Boolean).forEach(map => {
+            map.removeLayer(map._vcBase);
+            map._vcBase = VC.createBasemap(L, theme).addTo(map);
+        });
+    }
+
+    const STATUS_COLOR = { fire: '#FF9F0A', mid: '#0A84FF', dead: '#8E8E93', event: '#BF5AF2' };
+
+    function renderOverviewMap() {
+        if (!maps.overview) {
+            maps.overview = makeMap('admin-map');
+            maps.overviewLayer = L.layerGroup().addTo(maps.overview);
         }
-    };
-}
-
-// ВАЖНО: имя не должно совпадать с document.createEvent —
-// в инлайновых onclick document перекрывает глобальную функцию
-window.createEventFromPost = function(placeName, postText) {
-    const place = places.find(p => p.name === placeName);
-    if (!place) return;
-
-    const newEvent = {
-        name: extractEventTitle(postText),
-        originalPlace: place.name,
-        description: postText,
-        coords: place.coords,
-        category: place.category,
-        isEvent: true,
-        fire: 0, dead: 0, crying: 0, myVibe: null,
-        createdAt: Date.now(),
-        lastUpdate: Date.now(),
-        expiresAt: Date.now() + 24 * 60 * 60 * 1000
-    };
-
-    events.push(newEvent);
-    saveEvents();
-    renderEvents();
-    showToast(`✨ Ивент для "${place.name}" создан!`);
-};
-
-window.removeEvent = function(idx) {
-    events.splice(idx, 1);
-    saveEvents();
-    renderEvents();
-    showToast('🗑 Ивент удалён');
-};
-
-function renderEvents() {
-    const container = document.getElementById('events-list');
-    if (events.length === 0) {
-        container.innerHTML = '<p class="empty-state">Пока нет активных ивентов</p>';
-        return;
+        const layer = maps.overviewLayer;
+        layer.clearLayers();
+        [...places, ...events].forEach(p => {
+            const status = VC.getStatus(p);
+            L.circleMarker(p.coords, {
+                radius: Math.min(5 + Math.sqrt(p.fire) * 2, 16),
+                fillColor: STATUS_COLOR[status] || STATUS_COLOR.mid,
+                fillOpacity: 0.85,
+                color: '#fff',
+                weight: 1.5
+            }).bindPopup(`<strong>${esc(p.name)}</strong><br>${icon('flame')} ${p.fire} · ${esc(p.isEvent ? 'Ивент' : (p.category || ''))}`)
+                .addTo(layer);
+        });
     }
 
-    container.innerHTML = events.map((ev, i) => {
-        const until = ev.expiresAt
-            ? ` · до ${new Date(ev.expiresAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
-            : '';
-        return `
-        <div class="event-item">
-            <span>✨</span>
-            <strong>${ev.name}</strong>
-            <small style="color: var(--text-muted)">${ev.originalPlace ? '📍 ' + ev.originalPlace : ''}${until}</small>
-            <button class="remove-event" onclick="removeEvent(${i})">✕</button>
-        </div>`;
-    }).join('');
-}
+    function fitOverview() {
+        const pts = places.map(p => p.coords);
+        if (pts.length > 1) maps.overview.fitBounds(pts, { padding: [24, 24], maxZoom: 14 });
+    }
 
-// ===== ЗАПУСК =====
-initAuth();
+    function initPicker() {
+        maps.picker = makeMap('picker-map');
+        maps.pickerMarker = L.marker(VC.TASHKENT_CENTER, { draggable: true, keyboard: false }).addTo(maps.picker);
+        const setInputs = ({ lat, lng }) => {
+            $('#f-lat').value = lat.toFixed(6);
+            $('#f-lng').value = lng.toFixed(6);
+            clearFieldError('f-lat');
+            clearFieldError('f-lng');
+        };
+        maps.picker.on('click', e => { maps.pickerMarker.setLatLng(e.latlng); setInputs(e.latlng); });
+        maps.pickerMarker.on('dragend', () => setInputs(maps.pickerMarker.getLatLng()));
+        ['f-lat', 'f-lng'].forEach(id => $(`#${id}`).addEventListener('change', () => syncPickerFromInputs(true)));
+    }
+
+    function syncPickerFromInputs(pan) {
+        if (!maps.picker) return;
+        const lat = Number($('#f-lat').value.replace(',', '.'));
+        const lng = Number($('#f-lng').value.replace(',', '.'));
+        if (Number.isFinite(lat) && Number.isFinite(lng) && $('#f-lat').value && $('#f-lng').value && VC.inTashkent(lat, lng)) {
+            maps.pickerMarker.setLatLng([lat, lng]);
+            if (pan) maps.picker.setView([lat, lng], Math.max(maps.picker.getZoom(), 15));
+        } else if (pan) {
+            maps.pickerMarker.setLatLng(VC.TASHKENT_CENTER);
+            maps.picker.setView(VC.TASHKENT_CENTER, 12);
+        }
+    }
+
+    // ---------- dashboard ----------
+
+    function renderDashboard() {
+        $('#stat-places').textContent = places.length;
+        $('#stat-fires').textContent = places.reduce((s, p) => s + p.fire, 0);
+        $('#stat-events').textContent = events.length;
+        const hottest = [...places].sort((a, b) => b.fire - a.fire)[0];
+        $('#stat-hottest').textContent = hottest ? hottest.name : '—';
+        renderOverviewMap();
+    }
+
+    // ---------- places table ----------
+
+    function renderTable() {
+        const q = $('#table-search').value.trim().toLowerCase();
+        const rows = places
+            .filter(p => !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q))
+            .sort((a, b) => b.fire - a.fire);
+        $('#table-count').textContent = q ? `${rows.length} из ${places.length}` : `${places.length}`;
+
+        const tbody = $('#places-tbody');
+        if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="table__empty">${q ? 'Ничего не найдено' : 'Мест пока нет'}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = rows.map(p => {
+            const status = VC.getStatus(p);
+            const meta = STATUS_META[status] || STATUS_META.mid;
+            const cat = VC.categoryMeta(p.category);
+            return `
+                <tr data-name="${esc(p.name)}">
+                    <td class="table__name-cell">
+                        <span class="table__name">
+                            <span class="cat-dot" style="background:${cat.color}">${icon(cat.icon)}</span>
+                            <strong>${esc(p.name)}</strong>
+                        </span>
+                    </td>
+                    <td data-label="Категория">${esc(p.category || '—')}</td>
+                    <td class="num" data-label="Огонь">${p.fire}</td>
+                    <td class="num" data-label="Глухо">${p.dead}</td>
+                    <td data-label="Статус"><span class="status status--${status}">${icon(meta.icon)}${meta.label}</span></td>
+                    <td class="table__actions">
+                        <button type="button" class="icon-action" data-action="edit" aria-label="Редактировать «${esc(p.name)}»" title="Редактировать">${icon('pencil')}</button>
+                        <button type="button" class="icon-action icon-action--danger owner-only" data-action="delete" aria-label="Удалить «${esc(p.name)}»" title="Удалить">${icon('trash-2')}</button>
+                    </td>
+                </tr>`;
+        }).join('');
+    }
+
+    function onTableClick(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const name = btn.closest('tr').dataset.name;
+        if (btn.dataset.action === 'edit') startEdit(name);
+        if (btn.dataset.action === 'delete') deletePlace(name);
+    }
+
+    async function deletePlace(name) {
+        if (!isOwner()) { toast('Удаление доступно только владельцу', 'lock'); return; }
+        const ok = await Confirm.ask(`Удалить «${name}»?`, 'Место исчезнет с карты вместе с голосами. Действие нельзя отменить.');
+        if (!ok) return;
+        const removed = commitPlaces(list => {
+            const i = list.findIndex(p => p.name === name);
+            return i >= 0 ? list.splice(i, 1)[0] : null;
+        });
+        if (removed) toast(`«${name}» удалено`, 'trash-2');
+        else toast('Место уже удалено в другой вкладке', 'info');
+    }
+
+    // ---------- add / edit form ----------
+
+    function setFieldError(id, code) {
+        const input = $(`#${id}`);
+        const msg = $(`#${id}-error`);
+        input.classList.toggle('is-invalid', !!code);
+        input.setAttribute('aria-invalid', code ? 'true' : 'false');
+        if (msg) msg.textContent = code ? (ERROR_TEXT[code] || code) : '';
+    }
+    const clearFieldError = id => setFieldError(id, null);
+
+    function fillCategorySelect() {
+        $('#f-category').innerHTML = '<option value="">Выберите…</option>' +
+            Object.keys(VC.CATEGORIES).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    }
+
+    function resetForm() {
+        editingName = null;
+        $('#place-form').reset();
+        ['f-name', 'f-category', 'f-lat', 'f-lng', 'f-image'].forEach(clearFieldError);
+        $('#form-title').textContent = 'Новое место';
+        $('#form-subtitle').textContent = 'Заполните информацию — место сразу появится на карте';
+        $('#form-submit-label').textContent = 'Добавить место';
+        syncPickerFromInputs(true);
+    }
+
+    function startEdit(name) {
+        reload();
+        const p = places.find(x => x.name === name);
+        if (!p) { toast('Место не найдено — возможно, его удалили', 'info'); renderAll(); return; }
+        resetForm();
+        editingName = p.name;
+        $('#f-name').value = p.name;
+        $('#f-category').value = VC.CATEGORIES[p.category] ? p.category : '';
+        $('#f-lat').value = p.coords[0];
+        $('#f-lng').value = p.coords[1];
+        $('#f-desc').value = p.description || '';
+        $('#f-image').value = p.image || '';
+        $('#form-title').textContent = 'Редактирование';
+        $('#form-subtitle').textContent = p.name;
+        $('#form-submit-label').textContent = 'Сохранить';
+        switchTab('place-form');
+    }
+
+    function onPlaceSubmit(e) {
+        e.preventDefault();
+        reload();
+        const input = {
+            name: $('#f-name').value,
+            category: $('#f-category').value,
+            lat: $('#f-lat').value,
+            lng: $('#f-lng').value,
+            description: $('#f-desc').value,
+            image: $('#f-image').value
+        };
+        const { place, errors } = VC.validatePlaceInput(input, places, editingName);
+        ['name', 'category', 'lat', 'lng', 'image'].forEach(f => setFieldError(`f-${f}`, errors && errors[f]));
+        if (errors) {
+            const first = ['name', 'category', 'lat', 'lng', 'image'].find(f => errors[f]);
+            $(`#f-${first}`).focus();
+            return;
+        }
+
+        if (editingName) {
+            const original = editingName;
+            const ok = commitPlaces(list => {
+                const i = list.findIndex(p => p.name === original);
+                if (i < 0) return false;
+                // Keep votes and runtime fields; only editorial fields change.
+                list[i] = { ...list[i], ...place };
+                return true;
+            });
+            if (!ok) { toast('Место удалили, пока вы его редактировали', 'info'); return; }
+            toast(`«${place.name}» сохранено`, 'check');
+        } else {
+            commitPlaces(list => {
+                list.push({ ...place, fire: 0, dead: 0, crying: 0, myVibe: null, lastUpdate: Date.now() });
+            });
+            toast(`«${place.name}» добавлено`, 'check');
+        }
+        resetForm();
+        switchTab('places');
+    }
+
+    // ---------- events ----------
+
+    function fillEventPlaces() {
+        const select = $('#ev-place');
+        const current = select.value;
+        select.innerHTML = '<option value="">Выберите место…</option>' +
+            [...places].sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+                .map(p => `<option value="${esc(p.name)}">${esc(p.name)} · ${esc(p.category)}</option>`).join('');
+        if (places.some(p => p.name === current)) select.value = current;
+    }
+
+    function renderEvents() {
+        const list = $('#events-list');
+        if (!events.length) {
+            list.innerHTML = `<li class="list__empty">${icon('calendar-x')}<span>Активных ивентов нет</span></li>`;
+            return;
+        }
+        list.innerHTML = [...events].sort((a, b) => (a.expiresAt || Infinity) - (b.expiresAt || Infinity)).map(ev => `
+            <li class="list__row" data-created="${ev.createdAt || 0}" data-name="${esc(ev.name)}">
+                <span class="list__icon list__icon--purple">${icon('sparkles')}</span>
+                <span class="list__body">
+                    <strong>${esc(ev.name)}</strong>
+                    <small>${ev.originalPlace ? `${esc(ev.originalPlace)} · ` : ''}${ev.expiresAt ? `до ${esc(fmtDate(ev.expiresAt))}` : 'без срока'}</small>
+                </span>
+                <button type="button" class="icon-action icon-action--danger owner-only" data-action="remove-event" aria-label="Удалить ивент «${esc(ev.name)}»" title="Удалить">${icon('trash-2')}</button>
+            </li>`).join('');
+    }
+
+    async function onEventsClick(e) {
+        const btn = e.target.closest('[data-action="remove-event"]');
+        if (!btn) return;
+        if (!isOwner()) { toast('Удаление доступно только владельцу', 'lock'); return; }
+        const row = btn.closest('li');
+        const created = Number(row.dataset.created);
+        const name = row.dataset.name;
+        const ok = await Confirm.ask(`Удалить ивент «${name}»?`, 'Он сразу пропадёт с карты.');
+        if (!ok) return;
+        commitEvents(list => {
+            const i = list.findIndex(ev => ev.name === name && (Number(ev.createdAt) || 0) === created);
+            if (i >= 0) list.splice(i, 1);
+        });
+        toast('Ивент удалён', 'trash-2');
+    }
+
+    function onEventSubmit(e) {
+        e.preventDefault();
+        reload();
+        const place = places.find(p => p.name === $('#ev-place').value);
+        const title = $('#ev-title').value.trim();
+        setFieldError('ev-place', place ? null : 'required');
+        setFieldError('ev-title', title ? null : 'required');
+        if (!place || !title) { (place ? $('#ev-title') : $('#ev-place')).focus(); return; }
+        const ev = VC.createEvent({ place, title, description: $('#ev-desc').value, hours: $('#ev-hours').value });
+        commitEvents(list => list.push(ev));
+        $('#event-form').reset();
+        toast(`Ивент «${title}» запущен`, 'sparkles');
+    }
+
+    // ---------- Telegram parser ----------
+
+    function onParseSubmit(e) {
+        e.preventDefault();
+        reload();
+        parseText = $('#tg-text').value.trim();
+        setFieldError('tg-text', parseText ? null : 'required');
+        if (!parseText) return;
+        parseMatches = VC.findPlacesInText(parseText, places);
+        const title = VC.extractEventTitle(parseText);
+        $('#parse-result').hidden = false;
+        $('#parse-title').textContent = title ? `«${title}»` : '';
+        const out = $('#parse-output');
+        if (!parseMatches.length) {
+            out.innerHTML = `<li class="list__empty">${icon('search-x')}<span>Совпадений с базой мест нет. Упомяните название места из списка.</span></li>`;
+            return;
+        }
+        out.innerHTML = parseMatches.map((p, i) => `
+            <li class="list__row">
+                <span class="list__icon" style="background:${VC.categoryMeta(p.category).color}">${icon(VC.categoryMeta(p.category).icon)}</span>
+                <span class="list__body">
+                    <strong>${esc(p.name)}</strong>
+                    <small>${esc(p.category)} · ${icon('flame')} ${p.fire}</small>
+                </span>
+                <button type="button" class="btn btn--small btn--primary" data-match="${i}">Создать ивент</button>
+            </li>`).join('');
+    }
+
+    function onParseClick(e) {
+        const btn = e.target.closest('[data-match]');
+        if (!btn) return;
+        const place = parseMatches[Number(btn.dataset.match)];
+        if (!place) return;
+        const ev = VC.createEvent({ place, title: VC.extractEventTitle(parseText) || place.name, description: parseText });
+        commitEvents(list => list.push(ev));
+        btn.disabled = true;
+        btn.textContent = 'Создан';
+        toast(`Ивент для «${place.name}» создан`, 'sparkles');
+    }
+
+    // ---------- global actions ----------
+
+    async function resetData() {
+        if (!isOwner()) { toast('Сброс доступен только владельцу', 'lock'); return; }
+        const ok = await Confirm.ask('Сбросить все данные?', 'Места, голоса и ивенты на этом устройстве вернутся к исходным. Действие нельзя отменить.', 'Сбросить');
+        if (!ok) return;
+        VC.Store.resetPlaces();
+        reload();
+        renderAll();
+        fitOverview();
+        toast('Данные сброшены', 'rotate-ccw');
+    }
+
+    function toggleTheme() {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        VC.writeString(VC.KEYS.theme, next);
+        VC.applyThemeAttr(next);
+        setMapsTheme(next);
+    }
+
+    function renderAll() {
+        renderDashboard();
+        renderTable();
+        renderEvents();
+        fillEventPlaces();
+    }
+
+    function initAdmin() {
+        reload();
+        fillCategorySelect();
+
+        document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.addEventListener('click', () => {
+            if (b.dataset.tab === 'place-form' && editingName) resetForm();
+            switchTab(b.dataset.tab);
+        }));
+        document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => { resetForm(); switchTab(b.dataset.goto); }));
+
+        $('#logout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem(SESSION_KEY);
+            location.reload();
+        });
+        $('#reset-data-btn').addEventListener('click', resetData);
+        $('#theme-btn').addEventListener('click', toggleTheme);
+
+        $('#table-search').addEventListener('input', renderTable);
+        $('#places-tbody').addEventListener('click', onTableClick);
+
+        $('#place-form').addEventListener('submit', onPlaceSubmit);
+        $('#form-cancel').addEventListener('click', () => { resetForm(); switchTab('places'); });
+        ['f-name', 'f-category', 'f-image'].forEach(id => $(`#${id}`).addEventListener('input', () => clearFieldError(id)));
+
+        $('#event-form').addEventListener('submit', onEventSubmit);
+        ['ev-place', 'ev-title'].forEach(id => $(`#${id}`).addEventListener('input', () => clearFieldError(id)));
+        $('#events-list').addEventListener('click', onEventsClick);
+
+        $('#parse-form').addEventListener('submit', onParseSubmit);
+        $('#parse-output').addEventListener('click', onParseClick);
+
+        initPicker();
+        renderAll();
+        requestAnimationFrame(() => { maps.overview.invalidateSize(); fitOverview(); });
+
+        // Keep in sync with the map app (votes, new events) in other tabs.
+        window.addEventListener('storage', e => {
+            if (e.key === VC.KEYS.places || e.key === VC.KEYS.events || e.key === null) { reload(); renderAll(); }
+            if (e.key === VC.KEYS.theme && (e.newValue === 'light' || e.newValue === 'dark')) {
+                VC.applyThemeAttr(e.newValue);
+                setMapsTheme(e.newValue);
+            }
+        });
+
+        // Expire events while the panel stays open.
+        setInterval(() => {
+            const before = events.length;
+            events = VC.Store.loadEvents();
+            if (events.length !== before) renderAll();
+        }, 60000);
+    }
+
+    hydrateIcons();
+    initAuth();
+})();

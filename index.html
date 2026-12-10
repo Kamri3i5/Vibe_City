@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>VibeCity — Живой Пульс Ташкента</title>
     <meta name="description" content="VibeCity — живая карта Ташкента. Смотри, где сейчас движ: рейтинги мест в реальном времени, события, пульс города и карта метро.">
-    <meta name="theme-color" content="#08080c">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF9F0A'/%3E%3Cpath d='M17.5 5 9 18h6l-1.5 9L22 14h-6z' fill='white'/%3E%3C/svg%3E">
 
     <!-- Open Graph -->
     <meta property="og:title" content="VibeCity — Живой Пульс Ташкента">
@@ -15,393 +16,371 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ru_RU">
 
-    <!-- Fonts -->
+    <!-- Theme before first paint (no flash) -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('vibecity_theme'); } catch (e) { }
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" crossorigin="">
 
-    <!-- App CSS -->
+    <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Google Identity Services SDK -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
     <noscript>
-        <div style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#08080c;color:#f4f4f5;font-family:sans-serif;text-align:center;padding:24px;">
-            Для работы VibeCity нужен включённый JavaScript.
-        </div>
+        <div class="noscript">Для работы VibeCity нужен включённый JavaScript.</div>
     </noscript>
-    <div id="map"></div>
 
-    <header class="header">
-        <div class="brand">
-            <h1 class="brand__name">VibeCity</h1>
-            <div class="brand__status">
-                <span class="status-dot"></span>
-                <span data-i18n="brand_status">Ташкент · Live</span>
-            </div>
+    <div id="map" role="application" aria-label="Карта Ташкента" data-i18n-aria="a_map"></div>
+
+    <!-- ========== Top bar ========== -->
+    <header class="topbar">
+        <div class="brand glass">
+            <span class="brand__logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" /></svg>
+            </span>
+            <span class="brand__name">VibeCity</span>
+            <span class="brand__live"><span class="live-dot" aria-hidden="true"></span><span data-i18n="brand_status">Ташкент · Live</span></span>
         </div>
-        <div class="header__search">
-            <div class="search">
-                <i data-lucide="search" class="search__icon"></i>
-                <input type="text" class="search__field" id="search" placeholder="Найти место..."
-                    data-i18n="search_placeholder">
-                <div class="search__results" id="search-results"></div>
-            </div>
+
+        <div class="search" role="search">
+            <i data-lucide="search" class="search__icon" aria-hidden="true"></i>
+            <input type="search" class="search__field glass" id="search" autocomplete="off" spellcheck="false"
+                placeholder="Найти место" data-i18n-placeholder="search_placeholder"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results"
+                aria-label="Найти место" data-i18n-aria="search_placeholder">
+            <div class="search__results glass" id="search-results" role="listbox" aria-label="Результаты"></div>
         </div>
-        <div class="header__actions">
-            <button class="action-btn js-theme-toggle" aria-label="Сменить тему">
-                <i data-lucide="moon"></i>
-            </button>
-            <button class="action-btn js-metro-btn" aria-label="Карта метро">
-                <i data-lucide="train-front"></i>
-            </button>
-            <button class="action-btn js-locate-btn" aria-label="Моя локация">
-                <i data-lucide="locate"></i>
-            </button>
-            <button class="action-btn profile-btn js-profile-btn" aria-label="Профиль">
-                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" class="profile-btn__img">
+
+        <div class="topbar__actions">
+            <div class="control-group glass" role="group">
+                <button class="control js-theme-toggle" type="button" aria-label="Сменить тему" data-i18n-aria="a_theme">
+                    <i data-lucide="sun" class="icon-dark-only" aria-hidden="true"></i>
+                    <i data-lucide="moon" class="icon-light-only" aria-hidden="true"></i>
+                </button>
+                <button class="control js-metro-btn" type="button" aria-label="Карта метро" data-i18n-aria="metro_map">
+                    <i data-lucide="tram-front" aria-hidden="true"></i>
+                </button>
+                <button class="control js-locate-btn" type="button" aria-label="Моя геопозиция" data-i18n-aria="a_locate">
+                    <i data-lucide="navigation" aria-hidden="true"></i>
+                </button>
+            </div>
+            <button class="avatar-btn js-profile-btn" type="button" aria-label="Профиль" data-i18n-aria="a_profile">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="" class="profile-btn__img" width="40" height="40">
             </button>
         </div>
     </header>
 
-    <div class="action-stack">
-        <button class="action-btn profile-btn js-profile-btn" aria-label="Профиль">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" class="profile-btn__img">
+    <!-- ========== Category filters ========== -->
+    <nav class="filters" id="filters" aria-label="Категории" data-i18n-aria="filters_label">
+        <button class="chip is-active" type="button" data-cat="all" aria-pressed="true">
+            <i data-lucide="layout-grid" aria-hidden="true"></i><span data-i18n="all">Все</span>
         </button>
-        <button class="action-btn js-theme-toggle" aria-label="Сменить тему">
-            <i data-lucide="moon"></i>
+        <button class="chip" type="button" data-cat="Развлечения" aria-pressed="false">
+            <i data-lucide="ferris-wheel" aria-hidden="true"></i><span data-i18n="cat_fun">Развлечения</span>
         </button>
-        <button class="action-btn js-metro-btn" aria-label="Карта метро">
-            <i data-lucide="train-front"></i>
+        <button class="chip" type="button" data-cat="Еда" aria-pressed="false">
+            <i data-lucide="utensils" aria-hidden="true"></i><span data-i18n="cat_food">Еда</span>
         </button>
-        <button class="action-btn js-locate-btn" aria-label="Моя локация">
-            <i data-lucide="locate"></i>
+        <button class="chip" type="button" data-cat="Парк" aria-pressed="false">
+            <i data-lucide="trees" aria-hidden="true"></i><span data-i18n="cat_park">Парки</span>
         </button>
-    </div>
-
-    <nav class="filters" id="filters" aria-label="Категории">
-        <button class="chip is-active" data-cat="all">
-            <i data-lucide="layout-grid"></i><span data-i18n="all">Все</span>
+        <button class="chip" type="button" data-cat="Культура" aria-pressed="false">
+            <i data-lucide="landmark" aria-hidden="true"></i><span data-i18n="cat_culture">Культура</span>
         </button>
-        <button class="chip" data-cat="Развлечения">
-            <i data-lucide="ferris-wheel"></i><span data-i18n="cat_fun">Развлечения</span>
-        </button>
-        <button class="chip" data-cat="Еда">
-            <i data-lucide="utensils"></i><span data-i18n="cat_food">Еда</span>
-        </button>
-        <button class="chip" data-cat="Парк">
-            <i data-lucide="trees"></i><span data-i18n="cat_park">Парки</span>
-        </button>
-        <button class="chip" data-cat="Культура">
-            <i data-lucide="landmark"></i><span data-i18n="cat_culture">Культура</span>
-        </button>
-        <button class="chip" data-cat="Шопинг">
-            <i data-lucide="shopping-bag"></i><span data-i18n="cat_shop">Шопинг</span>
+        <button class="chip" type="button" data-cat="Шопинг" aria-pressed="false">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i><span data-i18n="cat_shop">Шопинг</span>
         </button>
     </nav>
 
-    <!-- Левая панель: пульс, топ, активность -->
-    <aside class="panel panel--left will-change-transform" id="panel-left" aria-label="Активность города">
-        <!-- Pulse -->
-        <section class="card">
-            <div class="card__header">
-                <h3 class="card__title"><i data-lucide="activity"></i> <span data-i18n="pulse_title">Пульс города</span>
-                </h3>
-                <span class="badge badge--live"><span class="live-dot"></span> live</span>
+    <!-- ========== Left panel: pulse, top, activity ========== -->
+    <aside class="panel panel--left glass" id="panel-left" data-sheet="closed" aria-label="Пульс города" data-i18n-aria="pulse_title">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+
+        <section class="section">
+            <header class="section__head">
+                <h2 class="section__title" data-i18n="pulse_title">Пульс города</h2>
+                <span class="pill pill--live"><span class="live-dot" aria-hidden="true"></span>Live</span>
+            </header>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat__value" id="pulse-events">—</span>
+                    <span class="stat__label" data-i18n="pulse_events">Событий</span>
+                </div>
+                <div class="stat">
+                    <span class="stat__value" id="pulse-votes">—</span>
+                    <span class="stat__label" data-i18n="pulse_votes">Голосов</span>
+                </div>
+                <div class="stat">
+                    <span class="stat__value" id="pulse-vibe">—</span>
+                    <span class="stat__label" data-i18n="pulse_vibe">Вайб</span>
+                </div>
+                <div class="stat stat--weather" id="weather-stat" hidden>
+                    <span class="stat__value" id="weather-temp">—</span>
+                    <span class="stat__label" id="weather-desc">Погода</span>
+                </div>
             </div>
-            <div class="pulse">
-                <div class="pulse__stat">
-                    <div class="pulse__value" id="pulse-events">—</div>
-                    <div class="pulse__label" data-i18n="pulse_events">Событий</div>
-                </div>
-                <div class="pulse__stat">
-                    <div class="pulse__value" id="pulse-votes">—</div>
-                    <div class="pulse__label" data-i18n="pulse_votes">Голосов</div>
-                </div>
-                <div class="pulse__stat">
-                    <div class="pulse__value" id="pulse-vibe">—</div>
-                    <div class="pulse__label" data-i18n="pulse_vibe">Вайб</div>
-                </div>
-                <div class="pulse__stat pulse__stat--weather" id="weather-stat" hidden>
-                    <div class="pulse__value" id="weather-temp">—</div>
-                    <div class="pulse__label" id="weather-desc">Погода</div>
-                </div>
-            </div>
-            <div class="vibe-meter">
-                <div class="vibe-meter__fill" id="vibe-bar"></div>
+            <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vibe-meter"
+                aria-label="Вайб города" data-i18n-aria="pulse_vibe">
+                <div class="meter__fill" id="vibe-bar"></div>
             </div>
         </section>
 
-        <!-- Top Today -->
-        <section class="card card--scroll">
-            <div class="card__header">
-                <h3 class="card__title"><i data-lucide="trophy" class="icon-trophy"></i> <span data-i18n="top_today">Топ
-                        сегодня</span></h3>
-                <span class="hot-count" id="hot-count"></span>
-            </div>
-            <ul class="top-list" id="top-list"></ul>
+        <section class="section">
+            <header class="section__head">
+                <h2 class="section__title" data-i18n="top_today">Топ сегодня</h2>
+                <span class="pill pill--fire" id="hot-count" hidden></span>
+            </header>
+            <ol class="list" id="top-list"></ol>
         </section>
 
-        <!-- Activity Feed -->
-        <section class="card card--scroll">
-            <div class="card__header">
-                <h3 class="card__title"><i data-lucide="zap" class="icon-fire"></i> <span
-                        data-i18n="activity_feed">Лента активности</span></h3>
-            </div>
-            <ul class="feed" id="feed"></ul>
+        <section class="section">
+            <header class="section__head">
+                <h2 class="section__title" data-i18n="activity_feed">Лента активности</h2>
+            </header>
+            <ul class="list" id="feed"></ul>
         </section>
     </aside>
+    <button class="panel-toggle panel-toggle--left glass" id="toggle-left" type="button" aria-controls="panel-left"
+        aria-expanded="true" aria-label="Свернуть панель" data-i18n-aria="a_toggle_panel">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+    </button>
 
-    <!-- Правая панель: детали, события, профиль -->
-    <aside class="panel panel--right will-change-transform" id="panel-right" aria-label="Детали и события">
-        <!-- Список событий (вид по умолчанию) -->
+    <!-- ========== Right panel: hot places, events, place detail ========== -->
+    <aside class="panel panel--right glass" id="panel-right" data-sheet="closed" aria-label="Места и события" data-i18n-aria="a_right_panel">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+
         <div id="view-default">
-            <div class="card__header" style="padding: 0 4px 12px 4px;">
-                <h3 class="card__title"><i data-lucide="flame" class="icon-fire"></i> <span
-                        data-i18n="now_burning">Сейчас горит</span></h3>
-                <span class="badge" id="live-events-count">0</span>
-            </div>
-            <div class="hot-list" id="hot-list"></div>
+            <section class="section">
+                <header class="section__head">
+                    <h2 class="section__title" data-i18n="now_burning">Сейчас горит</h2>
+                </header>
+                <div class="hot-list" id="hot-list"></div>
+            </section>
 
-            <div class="card__header" style="padding: 16px 4px 12px 4px;">
-                <h3 class="card__title"><i data-lucide="calendar" style="color: var(--accent-2)"></i> <span
-                        data-i18n="events">События</span></h3>
-                <span class="events-updated" id="events-updated"></span>
-            </div>
-            <div id="events-list"></div>
-            <p class="events-attribution"><span data-i18n="events_by">по данным</span> <a
-                    href="https://www.afisha.uz" target="_blank" rel="noopener">Afisha.uz</a></p>
+            <section class="section">
+                <header class="section__head">
+                    <h2 class="section__title" data-i18n="events">События</h2>
+                    <span class="section__meta" id="events-updated"></span>
+                </header>
+                <div class="events" id="events-list" aria-busy="true"></div>
+                <p class="attribution"><span data-i18n="events_by">по данным</span>
+                    <a href="https://www.afisha.uz" target="_blank" rel="noopener">Afisha.uz</a></p>
+            </section>
         </div>
 
-        <!-- Детальное представление (показывается при клике на маркер) -->
         <div id="view-detail" hidden>
-            <button class="back-btn" id="back-btn">
-                <i data-lucide="arrow-left"></i> <span data-i18n="back">Назад</span>
+            <button class="back-btn" id="back-btn" type="button">
+                <i data-lucide="chevron-left" aria-hidden="true"></i><span data-i18n="back">Назад</span>
             </button>
-            <div class="place" id="place-content"></div>
+            <article class="place" id="place-content" aria-live="polite"></article>
         </div>
-
     </aside>
+    <button class="panel-toggle panel-toggle--right glass" id="toggle-right" type="button" aria-controls="panel-right"
+        aria-expanded="true" aria-label="Свернуть панель" data-i18n-aria="a_toggle_panel">
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+    </button>
 
-    <!-- Полноэкранный оверлей профиля -->
-    <div id="profile-overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Профиль" hidden>
-        <div class="overlay__content">
-            <button class="overlay__close" id="profile-close-btn">
-                <i data-lucide="x"></i>
-            </button>
+    <!-- ========== Mobile tab bar ========== -->
+    <nav class="tabbar glass" aria-label="Навигация" data-i18n-aria="a_nav">
+        <button class="tab" type="button" data-tab="pulse">
+            <i data-lucide="activity" aria-hidden="true"></i><span data-i18n="tab_pulse">Пульс</span>
+        </button>
+        <button class="tab is-active" type="button" data-tab="map" aria-current="page">
+            <i data-lucide="map" aria-hidden="true"></i><span data-i18n="tab_map">Карта</span>
+        </button>
+        <button class="tab" type="button" data-tab="events">
+            <i data-lucide="flame" aria-hidden="true"></i><span data-i18n="tab_events">Места</span>
+        </button>
+    </nav>
 
-            <div class="profile-header">
-                <h2 class="section-title" data-i18n="profile_title">Твой профиль</h2>
-            </div>
+    <!-- ========== Profile ========== -->
+    <div class="overlay" id="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-title" hidden>
+        <div class="dialog">
+            <header class="dialog__head">
+                <h2 class="dialog__title" id="profile-title" data-i18n="profile_title">Профиль</h2>
+                <button class="icon-btn" id="profile-close-btn" type="button" aria-label="Закрыть" data-i18n-aria="a_close">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+            </header>
 
             <div id="profile-view-mode">
-                <div class="card profile-card" style="margin-top: 16px;">
-                    <div class="profile-card__main">
-                        <div class="profile-card__avatar">
-                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar"
-                                id="user-avatar-big">
-                        </div>
-                        <div class="profile-card__info">
-                            <h3 id="user-name">Гость</h3>
-                            <p class="profile-card__rank" id="user-rank">исследователь</p>
-                            <p class="profile-card__since" id="user-since"></p>
-                        </div>
-                    </div>
+                <div class="profile">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="" id="user-avatar-big" class="profile__avatar" width="88" height="88">
+                    <h3 class="profile__name" id="user-name">Гость</h3>
+                    <p class="profile__rank" id="user-rank"></p>
+                    <p class="profile__since" id="user-since"></p>
+                </div>
+
+                <div class="group">
                     <div class="profile-stats">
-                        <div class="stat-item">
-                            <span class="stat-item__value" id="stat-votes">0</span>
-                            <span class="stat-item__label" data-i18n="votes_label">Голосов</span>
+                        <div class="profile-stats__item">
+                            <span class="profile-stats__value" id="stat-votes">0</span>
+                            <span class="profile-stats__label" data-i18n="votes_label">Голосов</span>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-item__value" id="stat-places">0</span>
-                            <span class="stat-item__label" data-i18n="places_label">Мест</span>
+                        <div class="profile-stats__item">
+                            <span class="profile-stats__value" id="stat-places">0</span>
+                            <span class="profile-stats__label" data-i18n="places_label">Мест</span>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-item__value" id="stat-level">1</span>
-                            <span class="stat-item__label" data-i18n="lvl_label">LVL</span>
+                        <div class="profile-stats__item">
+                            <span class="profile-stats__value" id="stat-level">1</span>
+                            <span class="profile-stats__label" data-i18n="lvl_label">Уровень</span>
                         </div>
                     </div>
-                    <div class="level-progress">
-                        <div class="level-progress__bar">
-                            <div class="level-progress__fill" id="level-fill"></div>
-                        </div>
-                        <span class="level-progress__hint" id="level-hint"></span>
+                    <div class="level">
+                        <div class="meter meter--accent"><div class="meter__fill" id="level-fill"></div></div>
+                        <span class="level__hint" id="level-hint"></span>
                     </div>
                 </div>
 
-                <div class="settings-group" style="margin-top: 24px;">
-                    <h3 class="section-title" data-i18n="settings">Настройки</h3>
-                    <div class="card setting-item">
-                        <div class="setting-item__label">
-                            <i data-lucide="moon"></i> <span data-i18n="theme_dark">Тёмная тема</span>
-                        </div>
-                        <button class="toggle-switch" id="theme-toggle-profile"></button>
+                <h3 class="group-title" data-i18n="settings">Настройки</h3>
+                <div class="group group--list">
+                    <div class="row">
+                        <span class="row__icon row__icon--indigo"><i data-lucide="moon" aria-hidden="true"></i></span>
+                        <span class="row__label" id="theme-label" data-i18n="theme_dark">Тёмная тема</span>
+                        <button class="switch" id="theme-toggle-profile" type="button" role="switch" aria-checked="true" aria-labelledby="theme-label"></button>
                     </div>
-                    <div class="card setting-item">
-                        <div class="setting-item__label">
-                            <i data-lucide="bell"></i> <span data-i18n="notifications">Уведомления</span>
-                        </div>
-                        <button class="toggle-switch is-active" id="notif-toggle-profile"></button>
+                    <div class="row">
+                        <span class="row__icon row__icon--red"><i data-lucide="bell" aria-hidden="true"></i></span>
+                        <span class="row__label" id="notif-label" data-i18n="notifications">Уведомления о новых событиях</span>
+                        <button class="switch" id="notif-toggle-profile" type="button" role="switch" aria-checked="false" aria-labelledby="notif-label"></button>
                     </div>
-                    <div class="card setting-item">
-                        <div class="setting-item__label">
-                            <i data-lucide="languages"></i> <span data-i18n="language">Язык</span>
-                        </div>
-                        <div class="lang-selector">
-                            <button class="lang-btn js-lang-btn" data-lang="ru">RU</button>
-                            <button class="lang-btn js-lang-btn" data-lang="en">EN</button>
-                            <button class="lang-btn js-lang-btn" data-lang="uz">UZ</button>
+                    <div class="row">
+                        <span class="row__icon row__icon--blue"><i data-lucide="languages" aria-hidden="true"></i></span>
+                        <span class="row__label" data-i18n="language">Язык</span>
+                        <div class="segmented" role="group" aria-label="Язык" data-i18n-aria="language">
+                            <button class="segmented__btn js-lang-btn" type="button" data-lang="ru">RU</button>
+                            <button class="segmented__btn js-lang-btn" type="button" data-lang="en">EN</button>
+                            <button class="segmented__btn js-lang-btn" type="button" data-lang="uz">UZ</button>
                         </div>
                     </div>
                 </div>
 
-                <button class="btn btn--primary" style="width: 100%; margin-top: 32px;" id="edit-profile-btn"
-                    data-i18n="edit_btn">
-                    Редактировать
-                </button>
-                <button class="btn btn--secondary" id="logout-btn" style="width: 100%; margin-top: 12px; color: #ef4444; border-color: rgba(239, 68, 68, 0.1); background: rgba(239, 68, 68, 0.05);">
-                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
-                    <span data-i18n="logout">Выйти</span>
-                </button>
-            </div>
-
-            <div id="profile-edit-mode" hidden>
-                <div class="auth-form" style="margin-top: 24px;">
-                    <div class="input-group">
-                        <label for="edit-name" class="input-label" data-i18n="reg_name_label">Как тебя зовут?</label>
-                        <div class="input-wrapper">
-                            <i data-lucide="user" class="input-icon"></i>
-                            <input type="text" id="edit-name" class="input-field" placeholder="Твоё имя или никнейм"
-                                maxlength="20" data-i18n="reg_name_placeholder">
-                        </div>
-                    </div>
-
-                    <div class="avatar-select">
-                        <p class="input-label" data-i18n="edit_avatar">Изменить аватар</p>
-                        <div class="avatar-grid" id="edit-avatar-grid">
-                            <!-- Будет заполнено через JS -->
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; margin-top: 32px;">
-                        <button class="btn btn--secondary" style="flex: 1;" id="cancel-edit-btn"
-                            data-i18n="back">Назад</button>
-                        <button class="btn btn--primary" style="flex: 2;" id="save-profile-btn"
-                            data-i18n="save_btn">Сохранить</button>
-                    </div>
+                <div class="dialog__actions">
+                    <button class="btn btn--primary btn--block" type="button" id="edit-profile-btn" data-i18n="edit_btn">Редактировать</button>
+                    <button class="btn btn--plain-danger btn--block" type="button" id="logout-btn">
+                        <i data-lucide="log-out" aria-hidden="true"></i><span data-i18n="logout">Выйти</span>
+                    </button>
                 </div>
             </div>
+
+            <form id="profile-edit-mode" class="form" hidden novalidate>
+                <label for="edit-name" class="field-label" data-i18n="reg_name_label">Как тебя зовут?</label>
+                <div class="field">
+                    <i data-lucide="user" aria-hidden="true"></i>
+                    <input type="text" id="edit-name" class="field__input" maxlength="20" autocomplete="nickname"
+                        placeholder="Твоё имя или никнейм" data-i18n-placeholder="reg_name_placeholder" required minlength="2">
+                </div>
+                <p class="field-error" id="edit-name-error" data-i18n="reg_name_error" hidden>Имя — минимум 2 символа</p>
+
+                <p class="field-label" data-i18n="edit_avatar">Аватар</p>
+                <div class="avatar-grid" id="edit-avatar-grid" role="radiogroup" aria-label="Аватар" data-i18n-aria="edit_avatar"></div>
+
+                <div class="dialog__actions dialog__actions--row">
+                    <button class="btn btn--secondary" type="button" id="cancel-edit-btn" data-i18n="cancel">Отмена</button>
+                    <button class="btn btn--primary" type="submit" id="save-profile-btn" data-i18n="save_btn">Сохранить</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- Метро оверлей -->
-    <div id="metro-overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Карта метро" hidden>
-        <div class="overlay__content"
-            style="max-width: 1000px; height: 90vh; display: flex; flex-direction: column; padding: 40px 24px 24px 24px;">
-            <button class="overlay__close" id="metro-close-btn">
-                <i data-lucide="x"></i>
-            </button>
-
-            <div class="profile-header" style="margin-bottom: 20px;">
-                <h2 class="section-title" data-i18n="metro_map">Карта метро</h2>
-            </div>
-
-            <div class="metro-map-container" id="metro-map-svg-container" style="flex: 1; overflow: auto; background: var(--bg-elevated); border-radius: var(--radius-lg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 40px; position: relative;">
-                <!-- Интерактивная карта будет отрисована через JS -->
-                <div id="metro-loader" class="loader-vibe" style="position: absolute;"></div>
-            </div>
+    <!-- ========== Metro ========== -->
+    <div class="overlay" id="metro-overlay" role="dialog" aria-modal="true" aria-labelledby="metro-title" hidden>
+        <div class="dialog dialog--wide">
+            <header class="dialog__head">
+                <h2 class="dialog__title" id="metro-title" data-i18n="metro_map">Карта метро</h2>
+                <button class="icon-btn" id="metro-close-btn" type="button" aria-label="Закрыть" data-i18n-aria="a_close">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+            </header>
+            <p class="dialog__subtitle" data-i18n="metro_hint">Нажми на станцию, чтобы показать её на карте</p>
+            <div class="metro" id="metro-map-svg-container"></div>
+            <ul class="metro-legend" id="metro-legend"></ul>
+            <p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
         </div>
     </div>
 
-    <!-- Регистрация (первый вход) -->
-    <div id="register-overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Добро пожаловать" hidden>
-        <div class="overlay__content overlay__content--auth">
-            <div class="auth-header">
-                <!-- Language Selector for Registration -->
-                <div class="lang-selector" style="justify-content: center; margin-bottom: 24px;">
-                    <button class="lang-btn js-lang-btn" data-lang="ru">RU</button>
-                    <button class="lang-btn js-lang-btn" data-lang="en">EN</button>
-                    <button class="lang-btn js-lang-btn" data-lang="uz">UZ</button>
-                </div>
-
-                <div class="auth-logo">
-                    <i data-lucide="zap" class="auth-logo__icon"></i>
-                </div>
-                <h2 class="auth-title" data-i18n="welcome_title">Добро пожаловать в VibeCity</h2>
-                <p class="auth-subtitle" data-i18n="welcome_subtitle">Узнай, чем дышит Ташкент прямо сейчас</p>
-
-                <ul class="auth-features">
-                    <li><i data-lucide="map-pin"></i> <span data-i18n="feat_map">Живая карта мест и событий</span></li>
-                    <li><i data-lucide="flame"></i> <span data-i18n="feat_vote">Голосуй за вайб: кайф, глухо или скучно</span></li>
-                    <li><i data-lucide="activity"></i> <span data-i18n="feat_pulse">Следи за пульсом города в реальном времени</span></li>
-                </ul>
+    <!-- ========== Welcome / sign in ========== -->
+    <div class="overlay overlay--blocking" id="register-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+        <div class="dialog dialog--auth">
+            <div class="segmented segmented--center" role="group" aria-label="Язык" data-i18n-aria="language">
+                <button class="segmented__btn js-lang-btn" type="button" data-lang="ru">RU</button>
+                <button class="segmented__btn js-lang-btn" type="button" data-lang="en">EN</button>
+                <button class="segmented__btn js-lang-btn" type="button" data-lang="uz">UZ</button>
             </div>
 
-            <div class="auth-form">
-                <div class="input-group">
-                    <label for="reg-name" class="input-label" data-i18n="reg_name_label">Как тебя зовут?</label>
-                    <div class="input-wrapper">
-                        <i data-lucide="user" class="input-icon"></i>
-                        <input type="text" id="reg-name" class="input-field" placeholder="Твоё имя или никнейм"
-                            maxlength="20" data-i18n="reg_name_placeholder">
-                    </div>
-                </div>
+            <div class="welcome">
+                <span class="app-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" /></svg>
+                </span>
+                <h2 class="welcome__title" id="welcome-title" data-i18n="welcome_title">Добро пожаловать в VibeCity</h2>
+                <p class="welcome__subtitle" data-i18n="welcome_subtitle">Узнай, чем дышит Ташкент прямо сейчас</p>
+            </div>
 
-                <div class="avatar-select">
-                    <p class="input-label" data-i18n="reg_avatar_label">Выбери аватар</p>
-                    <div class="avatar-grid" id="avatar-grid">
-                        <!-- Будет заполнено через JS -->
-                    </div>
-                </div>
+            <ul class="features">
+                <li><span class="row__icon row__icon--blue"><i data-lucide="map-pin" aria-hidden="true"></i></span><span data-i18n="feat_map">Живая карта мест и событий</span></li>
+                <li><span class="row__icon row__icon--orange"><i data-lucide="flame" aria-hidden="true"></i></span><span data-i18n="feat_vote">Голосуй за вайб: кайф, глухо или скучно</span></li>
+                <li><span class="row__icon row__icon--green"><i data-lucide="activity" aria-hidden="true"></i></span><span data-i18n="feat_pulse">Следи за пульсом города в реальном времени</span></li>
+            </ul>
 
-                <button class="btn btn--primary" id="register-submit-btn" style="width: 100%;">
+            <form class="form" id="register-form" novalidate>
+                <label for="reg-name" class="field-label" data-i18n="reg_name_label">Как тебя зовут?</label>
+                <div class="field">
+                    <i data-lucide="user" aria-hidden="true"></i>
+                    <input type="text" id="reg-name" class="field__input" maxlength="20" autocomplete="nickname"
+                        placeholder="Твоё имя или никнейм" data-i18n-placeholder="reg_name_placeholder" required minlength="2">
+                </div>
+                <p class="field-error" id="reg-name-error" data-i18n="reg_name_error" hidden>Имя — минимум 2 символа</p>
+
+                <p class="field-label" data-i18n="reg_avatar_label">Выбери аватар</p>
+                <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Аватар" data-i18n-aria="reg_avatar_label"></div>
+
+                <button class="btn btn--primary btn--block btn--large" type="submit" id="register-submit-btn">
                     <span data-i18n="reg_start">Начать</span>
                 </button>
+            </form>
 
-                <div class="auth-divider">
-                    <span data-i18n="or_divider">или</span>
-                </div>
-
-                <!-- Google Sign-In Button -->
-                <div id="google-signin-btn" style="display: flex; justify-content: center;"></div>
+            <div class="google-auth" id="google-auth" hidden>
+                <div class="divider"><span data-i18n="or_divider">или</span></div>
+                <div id="google-signin-btn" class="google-auth__btn"></div>
             </div>
         </div>
     </div>
 
-    <button class="panel-toggle panel-toggle--right is-flipped" id="toggle-right" aria-label="Свернуть правую панель">
-        <i data-lucide="chevron-left"></i>
-    </button>
-    <button class="panel-toggle panel-toggle--left is-flipped" id="toggle-left" aria-label="Свернуть левую панель">
-        <i data-lucide="chevron-right"></i>
-    </button>
-
-    <!-- Mobile Nav -->
-    <div class="mobile-nav">
-        <button class="nav-btn" data-tab="left" aria-label="Лента">
-            <i data-lucide="list"></i>
-        </button>
-        <button class="nav-btn nav-btn--main" id="checkin-btn" aria-label="Пульс">
-            <i data-lucide="zap"></i>
-        </button>
-        <button class="nav-btn" data-tab="right" aria-label="Карта">
-            <i data-lucide="map"></i>
-        </button>
+    <!-- ========== Confirm dialog ========== -->
+    <div class="overlay" id="confirm-overlay" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" hidden>
+        <div class="dialog dialog--alert">
+            <h2 class="alert__title" id="confirm-title"></h2>
+            <p class="alert__text" id="confirm-text"></p>
+            <div class="alert__actions">
+                <button class="alert__btn" type="button" id="confirm-cancel" data-i18n="cancel">Отмена</button>
+                <button class="alert__btn alert__btn--danger" type="button" id="confirm-ok"></button>
+            </div>
+        </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
-    <script src="https://unpkg.com/lucide@0.469.0"></script>
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast glass" role="status" aria-live="polite"></div>
     <input type="file" id="avatar-file" accept="image/*" hidden>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js" crossorigin=""></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin=""></script>
+    <script src="shared.js"></script>
+    <script src="metro-data.js"></script>
     <script src="script.js"></script>
 </body>
 
