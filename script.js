@@ -42,7 +42,7 @@
             notif_title: 'Новые события в Ташкенте',
             toast_lang_changed: 'Язык изменён', toast_loc_finding: 'Определяю местоположение…', toast_loc_success: 'Вы здесь',
             toast_loc_error: 'Не удалось определить местоположение', toast_loc_denied: 'Доступ к геопозиции запрещён',
-            toast_update: 'Данные обновлены', share: 'Поделиться', toast_shared: 'Ссылка скопирована', share_failed: 'Не удалось скопировать ссылку',
+            toast_update: 'Данные обновлены', share: 'Поделиться', photo_by: 'Фото:', toast_shared: 'Ссылка скопирована', share_failed: 'Не удалось скопировать ссылку',
             taxi_btn: 'Такси сюда',
             feed_in: 'в', feed_you: 'Ты', feed_new_event: 'Новое событие',
             empty_feed: 'Пока тихо', empty_feed_hint: 'Проголосуй за место — запись появится здесь',
@@ -92,7 +92,7 @@
             notif_title: 'New events in Tashkent',
             toast_lang_changed: 'Language changed', toast_loc_finding: 'Finding your location…', toast_loc_success: 'You are here',
             toast_loc_error: "Couldn't get your location", toast_loc_denied: 'Location access is blocked',
-            toast_update: 'Data updated', share: 'Share', toast_shared: 'Link copied', share_failed: "Couldn't copy the link",
+            toast_update: 'Data updated', share: 'Share', photo_by: 'Photo:', toast_shared: 'Link copied', share_failed: "Couldn't copy the link",
             taxi_btn: 'Taxi here',
             feed_in: 'at', feed_you: 'You', feed_new_event: 'New event',
             empty_feed: 'Quiet for now', empty_feed_hint: 'Vote for a place and it will show up here',
@@ -142,7 +142,7 @@
             notif_title: 'Toshkentda yangi tadbirlar',
             toast_lang_changed: 'Til oʻzgartirildi', toast_loc_finding: 'Joylashuv aniqlanmoqda…', toast_loc_success: 'Siz shu yerdasiz',
             toast_loc_error: 'Joylashuvni aniqlab boʻlmadi', toast_loc_denied: 'Geolokatsiyaga ruxsat berilmagan',
-            toast_update: 'Maʼlumotlar yangilandi', share: 'Ulashish', toast_shared: 'Havola nusxalandi', share_failed: 'Havolani nusxalab boʻlmadi',
+            toast_update: 'Maʼlumotlar yangilandi', share: 'Ulashish', photo_by: 'Surat:', toast_shared: 'Havola nusxalandi', share_failed: 'Havolani nusxalab boʻlmadi',
             taxi_btn: 'Taksi chaqirish',
             feed_in: '—', feed_you: 'Siz', feed_new_event: 'Yangi tadbir',
             empty_feed: 'Hozircha tinch', empty_feed_hint: 'Joyga ovoz bering — yozuv shu yerda paydo boʻladi',
@@ -824,11 +824,13 @@
         const meta = categoryMeta(place.category);
         const url = safeUrl(place.image);
         const status = VC.getStatus(place);
+        const credit = url ? VC.photoCredit(url) : null;
         return `
             <div class="place__hero" style="--cat:${meta.color}">
                 <div class="place__hero-fallback" aria-hidden="true">${icon(meta.icon)}</div>
                 ${url ? `<img class="place__hero-img" src="${escapeHtml(url)}" alt="" decoding="async">` : ''}
                 <span class="status status--${status}">${icon(PIN_GLYPH[status])}${escapeHtml(t('status_' + status))}</span>
+                ${credit ? `<a class="place__credit" href="${escapeHtml(credit.page)}" target="_blank" rel="noopener">${escapeHtml(t('photo_by'))} ${escapeHtml(credit.author)} · ${escapeHtml(credit.license)}</a>` : ''}
             </div>`;
     }
 

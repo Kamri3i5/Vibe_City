@@ -27,7 +27,7 @@
 
     // Bump when DEFAULT_PLACES gets corrected coordinates or photos:
     // stored places are refreshed from the defaults exactly once per version.
-    const DATA_VERSION = 2;
+    const DATA_VERSION = 3;
 
     const TASHKENT_CENTER = [41.3111, 69.2797];
     const TASHKENT_BOUNDS = { minLat: 41.15, maxLat: 41.45, minLng: 69.05, maxLng: 69.5 };
@@ -59,6 +59,7 @@
     const DEFAULT_PLACES = [
         {
             name: 'Бродвей (Сайилгох)', coords: [41.3126, 69.2746], category: 'Развлечения',
+            image: WIKI + 'a/a5/174_Parc_de_Sayilgoh_%28Taixkent%29.jpg/960px-174_Parc_de_Sayilgoh_%28Taixkent%29.jpg',
             description: 'Главная пешеходная улица Ташкента. Артисты, стритфуд, живая музыка — тут всегда движ.',
             fire: 24, dead: 1, crying: 0
         },
@@ -88,6 +89,7 @@
         },
         {
             name: 'Amir Temur Square', coords: [41.3111, 69.2789], category: 'Культура',
+            image: WIKI + '6/61/Equestrian_statue_of_Timur_in_Tashkent.jpg/960px-Equestrian_statue_of_Timur_in_Tashkent.jpg',
             description: 'Центральная площадь столицы с конной статуей Амира Тимура и фонтанами.',
             fire: 5, dead: 2, crying: 0
         },
@@ -111,11 +113,13 @@
         },
         {
             name: 'Парк Навруз', coords: [41.3260, 69.2661], category: 'Парк',
+            image: WIKI + '8/8c/Traditional_Uzbek_courtyard02.jpg/960px-Traditional_Uzbek_courtyard02.jpg',
             description: 'Огромный этно-парк с озером, каруселями и колесом обозрения.',
             fire: 11, dead: 0, crying: 0
         },
         {
             name: 'Oqtepa Lavash (Чиланзар)', coords: [41.3001, 69.2098], category: 'Еда',
+            image: WIKI + '5/5d/Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg/960px-Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg',
             description: 'Культовый ташкентский фастфуд. Самса, лаваш и шаурма — очередь показатель качества.',
             fire: 9, dead: 3, crying: 0
         },
@@ -127,11 +131,13 @@
         },
         {
             name: 'ТЦ Samarqand Darvoza', coords: [41.3177, 69.2312], category: 'Шопинг',
+            image: WIKI + '1/12/Samarqand_Darvoza_Shopping_Mall.jpg/960px-Samarqand_Darvoza_Shopping_Mall.jpg',
             description: 'Современный торговый центр рядом с Чорсу. Бренды, кинотеатр, фудкорт.',
             fire: 3, dead: 5, crying: 1
         },
         {
             name: 'Mega Planet', coords: [41.3673, 69.2911], category: 'Шопинг',
+            image: WIKI + 'f/f5/Office_market_in_Mega_Planet_trade_center%2C_Tashkent.jpg/960px-Office_market_in_Mega_Planet_trade_center%2C_Tashkent.jpg',
             description: 'Один из крупнейших ТРЦ Ташкента. IMAX кинотеатр, боулинг, рестораны.',
             fire: 4, dead: 2, crying: 0
         },
@@ -161,10 +167,51 @@
         },
         {
             name: 'Лаби Хауз Ресторан', coords: [41.3090, 69.2650], category: 'Еда',
+            image: WIKI + '9/90/Shashlik-national_food_of_Uzbekistan.jpg/960px-Shashlik-national_food_of_Uzbekistan.jpg',
             description: 'Уютный ресторан узбекской кухни с летней террасой. Шашлык, манты и лагман.',
             fire: 8, dead: 1, crying: 0
         }
     ];
+
+    // Every seed photo is from Wikimedia Commons under a free licence.
+    // Keyed by Commons file name so the credit follows the photo, not the place:
+    // a photo an admin replaced gets no (wrong) credit.
+    const PHOTO_CREDITS = {
+        "Magic city tungi ko'rinishi.jpg": ['Shirin Khaydaralieva', 'CC BY 4.0'],
+        'Tashkent city 8.jpg': ['Medinabegim', 'CC BY-SA 4.0'],
+        'Minor Mosque Tashkent.jpg': ['Yuriy Pavlovich', 'CC0'],
+        'Chorsu Market general view.jpg': ['Theklan', 'CC BY-SA 4.0'],
+        'Tashkent TV Tower 179.jpg': ['BeshevI', 'CC BY-SA 4.0'],
+        'Navoi Theater - Tashkent.jpg': ['Atilin', 'CC BY 2.5'],
+        'Barakhan Madrasah Tashkent.jpg': ['Ymblanter', 'CC BY-SA 4.0'],
+        'Central Asian Plov Centre in Tashkent.jpg': ['Adam Harangozó', 'CC BY-SA 4.0'],
+        'Japanese garden Tashkent 01.jpg': ['Davide Mauro', 'CC BY-SA 4.0'],
+        'Humo Arena 2019.jpg': ['Mysportedit', 'CC BY-SA 4.0'],
+        'Anhor kanali va Oʻrda koʻprigi.jpg': ['Jamshid Nurkulov', 'CC BY-SA 4.0'],
+        'Museum of Arts of Uzbekistan 1.jpg': ['Oqsaqol', 'CC BY-SA 4.0'],
+        '174 Parc de Sayilgoh (Taixkent).jpg': ['Enric', 'CC BY 4.0'],
+        'Equestrian statue of Timur in Tashkent.jpg': ['შალვა მინდაძე 11', 'CC BY-SA 4.0'],
+        'Traditional Uzbek courtyard02.jpg': ['Panpanchik', 'CC BY-SA 4.0'],
+        'Handmade Chicken Shawarma Wrap - Lavash.jpg': ['Andy Li', 'CC0'],
+        'Samarqand Darvoza Shopping Mall.jpg': ['Janob Mirzaolim', 'CC BY-SA 4.0'],
+        'Office market in Mega Planet trade center, Tashkent.jpg': ['Umarxon III', 'CC0'],
+        'Shashlik-national food of Uzbekistan.jpg': ['Muharramxon', 'CC BY 4.0']
+    };
+
+    /** Credit for a known Commons photo URL: { author, license, page } or null. */
+    function photoCredit(url) {
+        const m = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(String(url || ''));
+        if (!m) return null;
+        let file;
+        try { file = decodeURIComponent(m[1]).replace(/_/g, ' '); } catch { return null; }
+        const credit = PHOTO_CREDITS[file];
+        if (!credit) return null;
+        return {
+            author: credit[0],
+            license: credit[1],
+            page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'))
+        };
+    }
 
     function defaultPlaces(now = Date.now()) {
         return DEFAULT_PLACES.map((p, i) => ({
@@ -226,12 +273,16 @@
         return places.map(p => {
             const fresh = defaults.find(d => d.name === p.name);
             if (!fresh) return p;
-            const isStock = p.image && /unsplash|picsum|loremflickr|googleusercontent/.test(p.image);
-            return {
-                ...p,
-                coords: [...fresh.coords],
-                image: (!p.image || isStock) ? (fresh.image || '') : p.image
-            };
+            const next = { ...p };
+            if (fromVersion < 2) {
+                // v1 -> v2: curated coordinates; stock placeholders become real photos
+                next.coords = [...fresh.coords];
+                const isStock = p.image && /unsplash|picsum|loremflickr|googleusercontent/.test(p.image);
+                if (isStock) next.image = '';
+            }
+            // v2 -> v3: seed places that had no photo get one (an admin's own photo is kept)
+            if (!next.image) next.image = fresh.image || '';
+            return next;
         });
     }
 
@@ -616,7 +667,7 @@
         readJSON, writeJSON, readString, writeString, removeKey, Store,
         VIBES, totalVotes, getStatus, getCrowdedness, RANK_STEPS, getLevelInfo,
         weatherInfo, WEATHER_LABELS, censor,
-        escapeHtml, safeUrl, cssUrl,
+        escapeHtml, safeUrl, cssUrl, photoCredit,
         TILES, createBasemap, preferredTheme, applyThemeAttr,
         placeAliases, findPlacesInText, extractEventTitle, createEvent, validatePlaceInput
     };

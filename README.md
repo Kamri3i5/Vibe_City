@@ -48,6 +48,7 @@ tests/                            — юнит-тесты (встроенный 
 ## 🛠 Технологии
 - **Frontend:** HTML5, Vanilla CSS, JavaScript (без сборки — деплой на GitHub Pages как есть).
 - **Карты:** [Leaflet.js](https://leafletjs.com/) + Esri Canvas (Dark/Light Gray, без ключа). CartoDB basemaps теперь требуют API-ключ и показывали водяной знак, поэтому заменены.
+- **Фото мест:** [Wikimedia Commons](https://commons.wikimedia.org/) под свободными лицензиями (CC BY, CC BY-SA, CC0). Автор и лицензия показаны на фото в карточке места и ведут на страницу файла; список — `PHOTO_CREDITS` в `shared.js`.
 - **Иконки:** [Lucide Icons](https://lucide.dev/) (версия зафиксирована).
 - **Погода:** [Open-Meteo](https://open-meteo.com/) (без ключа).
 - **Шрифты:** Inter (Google Fonts).

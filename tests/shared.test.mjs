@@ -35,9 +35,21 @@ describe('seed data', () => {
             assert.ok(VC.isValidCoords(p.coords), p.name);
             assert.ok(VC.inTashkent(p.coords[0], p.coords[1]), `${p.name} outside Tashkent`);
             assert.ok(VC.CATEGORIES[p.category], `${p.name} has unknown category ${p.category}`);
-            if (p.image) assert.ok(VC.safeUrl(p.image), `${p.name} image is not http(s)`);
+            assert.ok(VC.safeUrl(p.image), `${p.name} has no http(s) photo`);
+            assert.ok(VC.photoCredit(p.image), `${p.name} photo has no author/licence credit`);
         }
         assert.equal(VC.DEFAULT_PLACES.length, 19);
+    });
+
+    test('photoCredit recognises Commons photos only', () => {
+        const credit = VC.photoCredit(VC.DEFAULT_PLACES.find(p => p.name === 'Magic City').image);
+        assert.equal(credit.author, 'Shirin Khaydaralieva');
+        assert.equal(credit.license, 'CC BY 4.0');
+        assert.match(credit.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Magic_city_tungi_ko/);
+        assert.equal(VC.photoCredit('https://example.com/a.jpg'), null);
+        assert.equal(VC.photoCredit('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Unknown.jpg/960px-Unknown.jpg'), null);
+        assert.equal(VC.photoCredit(''), null);
+        assert.equal(VC.photoCredit('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/%E0%A4%A.jpg/x'), null);
     });
 
     test('metro stations are inside Tashkent and transfers reference real stations', () => {
@@ -165,6 +177,21 @@ describe('normalization and storage', () => {
         assert.deepEqual(p.coords, seed.coords);
         assert.equal(p.fire, 77);
         assert.equal(JSON.parse(storage.getItem(VC.KEYS.dataVersion)), VC.DATA_VERSION);
+    });
+
+    test('v2 data gains seed photos but keeps admin coords and admin photos', () => {
+        const broadway = VC.DEFAULT_PLACES[0];
+        const magic = VC.DEFAULT_PLACES[1];
+        storage.setItem(VC.KEYS.places, JSON.stringify([
+            { ...broadway, image: '', coords: [41.3, 69.27], fire: 40 },
+            { ...magic, image: 'https://example.com/mine.jpg' }
+        ]));
+        storage.setItem(VC.KEYS.dataVersion, '2');
+        const [b, m] = VC.Store.loadPlaces();
+        assert.equal(b.image, broadway.image);
+        assert.deepEqual(b.coords, [41.3, 69.27]);
+        assert.equal(b.fire, 40);
+        assert.equal(m.image, 'https://example.com/mine.jpg');
     });
 
     test('corrupt storage falls back instead of throwing', () => {
