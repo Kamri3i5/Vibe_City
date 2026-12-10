@@ -1,8 +1,48 @@
 {
-  "updatedAt": "2026-12-09T19:39:11.745Z",
+  "updatedAt": "2026-12-10T12:00:01.420Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:10:fawcar",
+      "title": "FAWCAR официально вышел на рынок Узбекистана с семейными электромобилями JOYEE",
+      "description": "В Ташкенте представили городской электрокроссовер JOYEE S04 и семейное купе JOYEE N09 бренда FAWCAR, за которым стоит более чем 70-летний опыт китайского концерна FAW.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/fawcar",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/56cbcfcf6c840c70244c5a65eeeda9c0_m.webp",
+      "category": "city",
+      "published": 1796896800000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:10:tashkent-decorated-streets",
+      "title": "«Вселенная» в небе Ташкента: как украсили проспект Шарафа Рашидова",
+      "description": "Одна из центральных улиц города в этом году получила весьма нетипичное новогоднее оформление.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/tashkent-decorated-streets",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/0b23478c0620e5bae54818225ba35e8e_m.webp",
+      "category": "city",
+      "published": 1796895660000,
+      "venue": null
+    },
+    {
+      "id": "ru:exhibitions:2026:12:10:bts-singapore-national-gallery",
+      "title": "От BTS до Энди Уорхола. Как в Сингапуре решили привлечь зумеров в музей",
+      "description": "Один из крупнейших музеев Юго-Восточной Азии объединился с BTS. Билеты на все экскурсии с гидом раскупили еще до открытия выставки.",
+      "url": "https://www.afisha.uz/ru/exhibitions/2026/12/10/bts-singapore-national-gallery",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/adf19dffceafc5b5e0b41c8bc662589a_m.webp",
+      "category": "exhibition",
+      "published": 1796887431000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:10:iz-tashkenta-k-moryu",
+      "title": "Из Ташкента к морю: куда отправиться за пляжным отдыхом",
+      "description": "От побережья Каспия и Черного моря до тропических островов Индийского океана — на 31-й Ташкентской международной туристической ярмарке «Туризм на Шелковом пути» были представлены самые разные направления для отдыха у воды. Рассказываем, куда ехать за белоснежными пляжами, где совместить морской отдых с экскурсиями, а где провести каникулы всей семьей.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/iz-tashkenta-k-moryu",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/4d578fc92bc331c3fb0e4ff3dac20dfa_m.webp",
+      "category": "city",
+      "published": 1796882400000,
+      "venue": null
+    },
     {
       "id": "ru:concerts:2026:12:09:commus",
       "title": "Союз композиторов и бастакоров Узбекистана проведет гала-концерт Compositions",
@@ -150,16 +190,6 @@
       "venue": null
     },
     {
-      "id": "ru:gorod:2026:12:02:mobiuz",
-      "title": "Mobiuz и Ассоциация киберспорта Узбекистана стали стратегическими партнерами",
-      "description": "Мобильный оператор Mobiuz и Ассоциация киберспорта Узбекистана заключили соглашение о совместном развитии киберспорта в стране. Первым результатом партнерства стал запуск игрового тарифа GG для любителей PUBG Mobile.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/02/mobiuz",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/5d0f327cea31ee996455cbb7c3c1782f_m.webp",
-      "category": "city",
-      "published": 1796205600000,
-      "venue": null
-    },
-    {
       "id": "ru:concerts:2026:12:02:transfer",
       "title": "Концерт Lvbel C5 перенесен",
       "description": "Выступление рэпера Lvbel C5, которое должно было состояться в Humo Arena, перенесли.",
@@ -183,26 +213,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/d877be9ebbae0bd16202a42d41e09f3e_m.webp",
       "category": "concert",
       "published": 1796200339000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:01:mobiuz",
-      "title": "12 лет Mobiuz: миллионы абонентов и новый этап развития",
-      "description": "1 декабря мобильный оператор отмечает 12 лет и встречает этот день на старте самого масштабного этапа в своей истории. В честь праздника абоненты получают бонусный интернет, а уже завтра компания представит новый совместный продукт с партнером.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/01/mobiuz",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/2fd8b0c8a0062675dac3ddd385dd0e98_m.webp",
-      "category": "city",
-      "published": 1796097600000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:11:30:dafna",
-      "title": "Пять офисных кресел от 675 тысяч сумов: как выбрать модель под свой рабочий день",
-      "description": "В шоурумах DAFNA рассказали, на что смотреть при выборе офисного кресла, что значат «газлифт» и 2D в характеристиках и какую модель взять для всего офиса, а какую для своего рабочего места.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/11/30/dafna",
-      "image": "https://www.afisha.uz/uploads/media/2026/11/aed0bec5db336b703d6f1e4dfcb0c38c_m.webp",
-      "category": "city",
-      "published": 1796047200000,
       "venue": null
     },
     {
@@ -369,16 +379,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/08/013dde6e516e213875ee76db97c88a40_m.webp",
       "category": "exhibition",
       "published": 1788166500000,
-      "venue": null
-    },
-    {
-      "id": "ru:exhibitions:2026:08:25:benchellal-monumental",
-      "title": "Выставка скульптурной одежды Мохамеда Беншалала откроется в Государственном музее истории Узбекистана",
-      "description": "5 сентября в Государственном музее истории Узбекистана откроется выставка BENCHELLAL, MONUMENTAL | Sculpting Past Tomorrow («Скульптурируя прошлое, создавая будущее») нидерландско-марокканского дизайнера и художника Мохамеда Беншалала. Проект создан в ходе его художественной резиденции в CCA Tashkent в 2025 году и исследует связь моды, скульптуры, архитектуры и современного искусства.",
-      "url": "https://www.afisha.uz/ru/exhibitions/2026/08/25/benchellal-monumental",
-      "image": "https://www.afisha.uz/uploads/media/2026/08/8eedc0adb5b7a1e81993e44fb6d6ea50_m.webp",
-      "category": "exhibition",
-      "published": 1787626800000,
       "venue": null
     },
     {
