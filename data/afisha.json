@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-11T05:28:34.963Z",
+  "updatedAt": "2026-12-11T22:38:51.341Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:11:cola",
+      "title": "«Праздник начинается с Coca-Cola»: новогодняя кампания объединит праздничные события и розыгрыш призов",
+      "description": "Новый год – время дарить и получать подарки. А с Coca-Cola это ещё проще – магия под золотой крышкой ждёт каждого, кто приобретёт продукцию Coca-Cola и зарегистрирует код под крышкой в Telegram-боте.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/11/cola",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/7823454e4d9a4fafa04358ac46fba963_m.webp",
+      "category": "city",
+      "published": 1796997600000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:11:hikaya",
+      "title": "Теплая пита и звуки тара: как прошло открытие Hikaya by Amir",
+      "description": "Вечер с ливанскими закусками, узбекской самсой и живой музыкой прошёл в Ramada Plaza by Wyndham. О том, как открывался ресторан Hikaya by Amir и что заказать тем, кто идет туда впервые – в материале.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/11/hikaya",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/e3bc042f4fc9d194aa1acfa03fcf36eb_m.webp",
+      "category": "city",
+      "published": 1796983200000,
+      "venue": null
+    },
+    {
+      "id": "ru:exhibitions:2026:12:11:virgil-abloh-archive",
+      "title": "Nike и Фонд Вирджила Абло представили почти тысячу предметов из архива дизайнера",
+      "description": "Спустя пять лет после смерти дизайнера посетителям впервые предоставили доступ к части его рабочих файлов.",
+      "url": "https://www.afisha.uz/ru/exhibitions/2026/12/11/virgil-abloh-archive",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/e57858caa30634cf4cf6274f03ba7632_m.webp",
+      "category": "exhibition",
+      "published": 1796967442000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:10:kiut",
       "title": "В Ташкентском международном университете Кимё обсудили внедрение образовательных программ MIT",
@@ -170,26 +200,6 @@
       "venue": null
     },
     {
-      "id": "ru:gorod:2026:12:03:suvenirlar-a22ad5",
-      "title": "Что привезти из Узбекистана? Советы мастеров из Бухары, Хивы и Ферганской долины",
-      "description": "Как выбрать маргиланский атлас, сколько времени уходит на хивинский ковер и какой браслет в Бухаре дарят невесте? Ремесленники из разных регионов Узбекистана рассказали Afisha.uz, что стоит привезти из поездки и о чем спросить перед покупкой.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/03/suvenirlar-a22ad5",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/0adf8b138d25019d1db8580859a18e97_m.webp",
-      "category": "city",
-      "published": 1796277600000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:02:mediapark",
-      "title": "4 декабря в MEDIAPARK пройдёт Barakali tun — ночь скидок до 70%",
-      "description": "4 декабря с 18:00 до 00:00 в магазинах MEDIAPARK, на сайте и в мобильном приложении в рамках акции Barakali tun будут действовать скидки на технику до 70%.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/02/mediapark",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/369deaa19d68b5819854e0bb8046ff1a_m.webp",
-      "category": "city",
-      "published": 1796220000000,
-      "venue": null
-    },
-    {
       "id": "ru:concerts:2026:12:02:transfer",
       "title": "Концерт Lvbel C5 перенесен",
       "description": "Выступление рэпера Lvbel C5, которое должно было состояться в Humo Arena, перенесли.",
@@ -220,7 +230,7 @@
       "title": "Концерты декабря 2026, которые стоит посетить в Ташкенте",
       "description": "Среди декабрьской суеты хочется немного отвлечься, найти время для себя и сходить на концерт. Тем более, что поводов хватает.",
       "url": "https://www.afisha.uz/ru/concerts/2026/11/30/conserts",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/60edf0c6a554d00dc4de660c90853eb9_m.webp",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/06cf99f0f240ddbe39b16e6aa37ba429_m.webp",
       "category": "concert",
       "published": 1796041560000,
       "venue": null
@@ -369,16 +379,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/09/a5b8de1860a7a931f6d8cf921f668263_m.webp",
       "category": "exhibition",
       "published": 1788430740000,
-      "venue": null
-    },
-    {
-      "id": "ru:exhibitions:2026:08:31:homo-faber",
-      "title": "Узбекистан представит современное ремесло на Homo Faber 2026 в Венеции",
-      "description": "В этом году будут представлены работы четырех мастеров, работающих с традиционными видами прикладного искусства.",
-      "url": "https://www.afisha.uz/ru/exhibitions/2026/08/31/homo-faber",
-      "image": "https://www.afisha.uz/uploads/media/2026/08/013dde6e516e213875ee76db97c88a40_m.webp",
-      "category": "exhibition",
-      "published": 1788166500000,
       "venue": null
     },
     {
