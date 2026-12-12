@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-11T22:38:51.341Z",
+  "updatedAt": "2026-12-12T12:56:11.686Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:12:prix-versailles",
+      "title": "Центр исламской цивилизации в Узбекистане вошел в список самых красивых музеев мира",
+      "description": "Награда присуждается за достижения в области архитектуры и дизайна, а церемония вручения дипломов состоялась в штаб-квартире ЮНЕСКО в Париже.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/12/prix-versailles",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/b002e26755cacebae68b9c538e12b0a6_m.webp",
+      "category": "city",
+      "published": 1797068879000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:12:brt",
+      "title": "В Сергелийском районе Ташкента планируют построить 5,5-километровую линию BRT",
+      "description": "Проект предусматривает строительство выделенной полосы для автобусов по центру улицы, обновление остановок и модернизацию уличной инфраструктуры.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/12/brt",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/e2b30479db8ee57fd9d4b451cb97344e_m.webp",
+      "category": "city",
+      "published": 1797050570000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:11:cola",
       "title": "«Праздник начинается с Coca-Cola»: новогодняя кампания объединит праздничные события и розыгрыш призов",
@@ -170,16 +190,6 @@
       "venue": null
     },
     {
-      "id": "ru:gorod:2026:12:04:snow",
-      "title": "В Ташкенте пошел первый зимний снег. Фото",
-      "description": "Наш фотограф прогулялся по утреннему приснеженному Ташкенту и сделал фотографии.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/snow",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/52f57db3f4cc0a3543f765f4d9916267_m.webp",
-      "category": "city",
-      "published": 1796367879000,
-      "venue": null
-    },
-    {
       "id": "ru:concerts:2026:12:03:richter-trio-rescheduled",
       "title": "Концерт Richter Trio перенесен",
       "description": "Выступление запланировано на 24 марта 2027 года.",
@@ -187,16 +197,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/169805b9b95c0c4b2fdc811a6fe69968_m.webp",
       "category": "concert",
       "published": 1796299686000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:03:roads",
-      "title": "В Ташкенте 4 декабря временно ограничат движение на некоторых улицах",
-      "description": "Водителей просят учитывать изменения при планировании поездок, выбирать объездные маршруты и следовать указаниям сотрудников дорожной службы.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/03/roads",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/b4a01c90ca6ccef9b1f361162024b873_m.webp",
-      "category": "city",
-      "published": 1796277814000,
       "venue": null
     },
     {
