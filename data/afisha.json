@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-12T12:56:11.686Z",
+  "updatedAt": "2026-12-14T23:52:19.773Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:14:kiut",
+      "title": "Когда усилия приносят результат: в Кимё вручили образовательные гранты и именные стипендии",
+      "description": "11 декабря университете Кимё наградили студентов за достижения в учёбе, науке, спорте и общественной жизни. Среди награждённых — 465 обладателей образовательных грантов и 14 победителей конкурса на получение именных стипендий.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/14/kiut",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/9f47aa06e5fe05e84d5b8a88d4075c7c_m.webp",
+      "category": "city",
+      "published": 1797256800000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:14:weather",
+      "title": "Морозные ночи и туманы ожидаются в столице",
+      "description": "Прогноз погоды в Ташкенте на рабочую неделю с 14 по 18 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/14/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/80d535505c3449e2b8a9df6674a4c89b_m.webp",
+      "category": "city",
+      "published": 1797223214000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:12:prix-versailles",
       "title": "Центр исламской цивилизации в Узбекистане вошел в список самых красивых музеев мира",
@@ -167,26 +187,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/705b619f677c71686a241a474e082b54_m.webp",
       "category": "city",
       "published": 1796392800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:04:5-6-december",
-      "title": "Куда пойти на выходных в Ташкенте, 5 и 6 декабря",
-      "description": "Пять кинопремьер, спектакли, предновогодняя выставка-ярмарка кукол, Дадо, Мальбэк и Сюзанна, Юля Волкова на Tehnikum Bloggers Awards 2026 и другие мероприятия предстоящих выходных.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/5-6-december",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/cfc40579a76da692233aea9452321a08_m.webp",
-      "category": "city",
-      "published": 1796381520000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:04:weather",
-      "title": "Снег, туман и до +4° ожидаются в столице",
-      "description": "Прогноз погоды в Ташкенте на выходные 5 и 6 декабря.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/302fe8655fa30c7adadf5085dfdc7863_m.webp",
-      "category": "city",
-      "published": 1796379814000,
       "venue": null
     },
     {
