@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-14T23:52:19.773Z",
+  "updatedAt": "2026-12-15T17:34:56.057Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:15:uzpost-fest",
+      "title": "Письма Деду Морозу, открытки и квесты: как прошел новогодний UzPost Fest в Ташкенте",
+      "description": "На три дня Главпочтамт превратился в мастерскую Деда Мороза, где посетители могли написать письма, сделать открытки своими руками, поучаствовать в мастер-классах и даже стать частью новогодней почтовой службы.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/15/uzpost-fest",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/1b92dacf82028c2019b46c5385745973_m.webp",
+      "category": "city",
+      "published": 1797327683000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:15:darsik",
+      "title": "Ташкент глазами путешественника: Дарья Сиротина выпустила новый путеводитель по столице Узбекистана",
+      "description": "Издание посвящено архитектуре, гастрономии, ремеслам, современному искусству и людям, которые сегодня формируют облик столицы Узбекистана.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/15/darsik",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/a41e83f7986bb2e233447e80dad3d8f9_m.webp",
+      "category": "city",
+      "published": 1797317340000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:14:kiut",
       "title": "Когда усилия приносят результат: в Кимё вручили образовательные гранты и именные стипендии",
@@ -167,26 +187,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/efa1b312dc1d690c77943ff031b8ee0d_m.webp",
       "category": "concert",
       "published": 1796628120000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:07:weather",
-      "title": "От -1° до +12° и дожди ожидаются в столице",
-      "description": "Прогноз погоды в Ташкенте на рабочую неделю с 7 по 12 декабря и выходной 8.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/07/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/c48b613fd4c0e7c8eb020a2b03926afe_m.webp",
-      "category": "city",
-      "published": 1796618837000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:04:the-bani-telmana",
-      "title": "«Неклассические» корпоративы продолжаются в «The Бани Тельмана»",
-      "description": "«The Бани Тельмана» предлагает провести новогодний корпоратив в бане вместо привычного застолья в ресторане. Для компаний доступны отдельные пространства разной вместимости, парение, чай и праздничная программа с Дедом Морозом и Снегурочкой.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/04/the-bani-telmana",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/705b619f677c71686a241a474e082b54_m.webp",
-      "category": "city",
-      "published": 1796392800000,
       "venue": null
     },
     {
