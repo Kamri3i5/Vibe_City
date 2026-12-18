@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-15T17:34:56.057Z",
+  "updatedAt": "2026-12-18T11:45:13.801Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:18:19-20-december",
+      "title": "Куда пойти на выходных в Ташкенте, 19 и 20 декабря",
+      "description": "«Дюна: Часть третья» и еще шесть кинопремьер, фестиваль GeekCon, новогодний Teplo Market, шахматный турнир, концерт Ани Лорак и шоу Бурака Озчивита с Bravo Orchestra, спектакли, детское шоу в Планетарии и другие мероприятия предстоящих выходных.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/19-20-december",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/3167ee4b1da165a8ffe240c7acc78ac4_m.webp",
+      "category": "city",
+      "published": 1797583020000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:18:beldersoy",
+      "title": "Новый год в горах: Beldersoy Resort & Spa представил три праздничные программы",
+      "description": "Beldersoy Resort & Spa приглашает встретить Новый год в атмосфере сказки «Щелкунчик»: гастрономия мирового уровня, выступления любимых звёзд и завораживающие зимние пейзажи вдали от городской суеты.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/beldersoy",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/e11465079167620157cf8a4ab016644b_m.webp",
+      "category": "city",
+      "published": 1797580800000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:18:weather",
+      "title": "Дождь, мокрый снег и туман ожидаются в столице",
+      "description": "Прогноз погоды в Ташкенте на выходные 19 и 20 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/4fbda38bad1256713b447f10ffd2c195_m.webp",
+      "category": "city",
+      "published": 1797576846000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:15:uzpost-fest",
       "title": "Письма Деду Морозу, открытки и квесты: как прошел новогодний UzPost Fest в Ташкенте",
@@ -104,26 +134,6 @@
       "venue": null
     },
     {
-      "id": "ru:gorod:2026:12:10:fawcar",
-      "title": "FAWCAR официально вышел на рынок Узбекистана с семейными электромобилями JOYEE",
-      "description": "В Ташкенте представили городской электрокроссовер JOYEE S04 и семейное купе JOYEE N09 бренда FAWCAR, за которым стоит более чем 70-летний опыт китайского концерна FAW.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/fawcar",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/56cbcfcf6c840c70244c5a65eeeda9c0_m.webp",
-      "category": "city",
-      "published": 1796896800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:10:tashkent-decorated-streets",
-      "title": "«Вселенная» в небе Ташкента: как украсили проспект Шарафа Рашидова",
-      "description": "Одна из центральных улиц города в этом году получила весьма нетипичное новогоднее оформление.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/tashkent-decorated-streets",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/0b23478c0620e5bae54818225ba35e8e_m.webp",
-      "category": "city",
-      "published": 1796895660000,
-      "venue": null
-    },
-    {
       "id": "ru:exhibitions:2026:12:10:bts-singapore-national-gallery",
       "title": "От BTS до Энди Уорхола. Как в Сингапуре решили привлечь зумеров в музей",
       "description": "Один из крупнейших музеев Юго-Восточной Азии объединился с BTS. Билеты на все экскурсии с гидом раскупили еще до открытия выставки.",
@@ -131,16 +141,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/adf19dffceafc5b5e0b41c8bc662589a_m.webp",
       "category": "exhibition",
       "published": 1796887431000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:10:iz-tashkenta-k-moryu",
-      "title": "Из Ташкента к морю: куда отправиться за пляжным отдыхом",
-      "description": "От побережья Каспия и Черного моря до тропических островов Индийского океана — на 31-й Ташкентской международной туристической ярмарке «Туризм на Шелковом пути» были представлены самые разные направления для отдыха у воды. Рассказываем, куда ехать за белоснежными пляжами, где совместить морской отдых с экскурсиями, а где провести каникулы всей семьей.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/iz-tashkenta-k-moryu",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/4d578fc92bc331c3fb0e4ff3dac20dfa_m.webp",
-      "category": "city",
-      "published": 1796882400000,
       "venue": null
     },
     {
