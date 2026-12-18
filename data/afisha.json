@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-18T11:45:13.801Z",
+  "updatedAt": "2026-12-18T17:04:14.242Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:18:tgi-fridays",
+      "title": "Новый год в TGI Fridays: праздничная шоу-программа и розыгрыш iPhone 18 Pro Max",
+      "description": "31 декабря ресторан TGI Fridays приглашает гостей встретить 2027 год за праздничным ужином с живой музыкой, развлекательной программой и розыгрышем 15 ценных призов.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/tgi-fridays",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/608d6ba130f31afbd02d7fcd69dca49a_m.webp",
+      "category": "city",
+      "published": 1797609600000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:18:new-year",
+      "title": "Где пройдут новогодние гуляния в Ташкенте — 18 локаций и расписание",
+      "description": "С 21 декабря по 10 января праздничные мероприятия пройдут во всех районах столицы. Главную елку откроют 25 декабря на площади перед Национальной библиотекой имени Алишера Навои.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/new-year",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/ff57cd9125fbb320fae95500b0e523ab_m.webp",
+      "category": "city",
+      "published": 1797594710000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:18:19-20-december",
       "title": "Куда пойти на выходных в Ташкенте, 19 и 20 декабря",
@@ -104,16 +124,6 @@
       "venue": null
     },
     {
-      "id": "ru:gorod:2026:12:11:hikaya",
-      "title": "Теплая пита и звуки тара: как прошло открытие Hikaya by Amir",
-      "description": "Вечер с ливанскими закусками, узбекской самсой и живой музыкой прошёл в Ramada Plaza by Wyndham. О том, как открывался ресторан Hikaya by Amir и что заказать тем, кто идет туда впервые – в материале.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/11/hikaya",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/e3bc042f4fc9d194aa1acfa03fcf36eb_m.webp",
-      "category": "city",
-      "published": 1796983200000,
-      "venue": null
-    },
-    {
       "id": "ru:exhibitions:2026:12:11:virgil-abloh-archive",
       "title": "Nike и Фонд Вирджила Абло представили почти тысячу предметов из архива дизайнера",
       "description": "Спустя пять лет после смерти дизайнера посетителям впервые предоставили доступ к части его рабочих файлов.",
@@ -121,16 +131,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/e57858caa30634cf4cf6274f03ba7632_m.webp",
       "category": "exhibition",
       "published": 1796967442000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:10:kiut",
-      "title": "В Ташкентском международном университете Кимё обсудили внедрение образовательных программ MIT",
-      "description": "Представитель Массачусетского технологического института (MIT) Сусана Кеворкова посетила университет Кимё. Стороны обсудили вопросы обучения студентов на курсах MITx MicroMasters и возможность запуска пилотной программы летом 2027 года.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/10/kiut",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/54bcdf65449eeb319c06ebb96cfd922f_m.webp",
-      "category": "city",
-      "published": 1796904000000,
       "venue": null
     },
     {
