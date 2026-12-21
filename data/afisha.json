@@ -1,8 +1,34 @@
 {
-  "updatedAt": "2026-12-18T17:04:14.242Z",
+  "updatedAt": "2026-12-21T13:47:28.387Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:21:magic-city",
+      "title": "Magic City и Pepsi представляют большую новогоднюю шоу-программу",
+      "description": "Парк Magic City приглашает детей и взрослых на ежедневные праздничные мероприятия с участием сказочных героев, театральными постановками и конкурсов с призами от Pepsi. Вход свободный.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/21/magic-city",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/66ef2421c40f75f6bff8c31457194c9e_m.webp",
+      "category": "city",
+      "published": 1797847200000,
+      "venue": {
+        "name": "Magic City",
+        "coords": [
+          41.3036,
+          69.245
+        ]
+      }
+    },
+    {
+      "id": "ru:gorod:2026:12:21:weather",
+      "title": "В столице после снегопада температура опустится до -9°",
+      "description": "Прогноз погоды на рабочую неделю с 21 по 25 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/21/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/83ceb0ad58d622f8b0476722db9236d5_m.webp",
+      "category": "city",
+      "published": 1797828428000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:18:tgi-fridays",
       "title": "Новый год в TGI Fridays: праздничная шоу-программа и розыгрыш iPhone 18 Pro Max",
@@ -101,26 +127,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/b002e26755cacebae68b9c538e12b0a6_m.webp",
       "category": "city",
       "published": 1797068879000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:12:brt",
-      "title": "В Сергелийском районе Ташкента планируют построить 5,5-километровую линию BRT",
-      "description": "Проект предусматривает строительство выделенной полосы для автобусов по центру улицы, обновление остановок и модернизацию уличной инфраструктуры.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/12/brt",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/e2b30479db8ee57fd9d4b451cb97344e_m.webp",
-      "category": "city",
-      "published": 1797050570000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:11:cola",
-      "title": "«Праздник начинается с Coca-Cola»: новогодняя кампания объединит праздничные события и розыгрыш призов",
-      "description": "Новый год – время дарить и получать подарки. А с Coca-Cola это ещё проще – магия под золотой крышкой ждёт каждого, кто приобретёт продукцию Coca-Cola и зарегистрирует код под крышкой в Telegram-боте.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/11/cola",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/7823454e4d9a4fafa04358ac46fba963_m.webp",
-      "category": "city",
-      "published": 1796997600000,
       "venue": null
     },
     {
