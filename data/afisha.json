@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-22T13:10:14.764Z",
+  "updatedAt": "2026-12-22T22:37:21.059Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:22:coca-cola",
+      "title": "Coca-Cola проведет новогодний сезон с ярмарками, праздничным караваном и подарками",
+      "description": "В преддверии Нового года компания Coca-Cola приглашает всех желающих стать частью праздничной программы, которая объединит новогоднюю ярмарку, музыкальные выступления, театральные представления и развлечения для всей семьи.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/22/coca-cola",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/059c7027a8c472b0f365e33024a7569b_m.webp",
+      "category": "city",
+      "published": 1797948000000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:22:jeton",
       "title": "Кофе вместо кассы: как устроен Jeton — первая кофейня в ташкентском метро",
@@ -117,16 +127,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/9f47aa06e5fe05e84d5b8a88d4075c7c_m.webp",
       "category": "city",
       "published": 1797256800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:14:weather",
-      "title": "Морозные ночи и туманы ожидаются в столице",
-      "description": "Прогноз погоды в Ташкенте на рабочую неделю с 14 по 18 декабря.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/14/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/80d535505c3449e2b8a9df6674a4c89b_m.webp",
-      "category": "city",
-      "published": 1797223214000,
       "venue": null
     },
     {
