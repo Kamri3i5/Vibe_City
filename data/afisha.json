@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-22T04:49:38.026Z",
+  "updatedAt": "2026-12-22T13:10:14.764Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:22:jeton",
+      "title": "Кофе вместо кассы: как устроен Jeton — первая кофейня в ташкентском метро",
+      "description": "На станции метро «Беруний», на месте бывшей кассы, открылась первая кофейня Jeton. Afisha.uz предоставляет информацию о её интерьере, ценах и новых филиалах, которые откроются в ближайшее время.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/22/jeton",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/dc506560e1f9f5f4a27c6614123e2e50_m.webp",
+      "category": "city",
+      "published": 1797942000000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:21:magic-city",
       "title": "Magic City и Pepsi представляют большую новогоднюю шоу-программу",
@@ -117,16 +127,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/80d535505c3449e2b8a9df6674a4c89b_m.webp",
       "category": "city",
       "published": 1797223214000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:12:prix-versailles",
-      "title": "Центр исламской цивилизации в Узбекистане вошел в список самых красивых музеев мира",
-      "description": "Награда присуждается за достижения в области архитектуры и дизайна, а церемония вручения дипломов состоялась в штаб-квартире ЮНЕСКО в Париже.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/12/prix-versailles",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/b002e26755cacebae68b9c538e12b0a6_m.webp",
-      "category": "city",
-      "published": 1797068879000,
       "venue": null
     },
     {
