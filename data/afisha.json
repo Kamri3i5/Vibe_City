@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-22T22:37:21.059Z",
+  "updatedAt": "2026-12-23T12:52:06.420Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:23:bus",
+      "title": "В Ташкенте запустят новый автобусный маршрут",
+      "description": "На линии планируют задействовать новые автобусы Higer средней вместимости, рассчитанные на перевозку до 65 пассажиров.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/23/bus",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/a1a59e30810858823a90ba2a8e7282b0_m.webp",
+      "category": "city",
+      "published": 1798020124000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:23:mobiuz",
+      "title": "Mobiuz запускает безлимитный тариф Barakali Yil и акцию «Новогодняя удача»",
+      "description": "Мобильный оператор Mobiuz представил тариф Barakali Yil с безлимитным интернетом на год и акцию «Новогодняя удача» с пятью ноутбуками Apple MacBook Air M4 в качестве призов.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/23/mobiuz",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/ecc05db572e7c9f4a5a0a91c1d7089fc_m.webp",
+      "category": "city",
+      "published": 1798012800000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:22:coca-cola",
       "title": "Coca-Cola проведет новогодний сезон с ярмарками, праздничным караваном и подарками",
@@ -107,26 +127,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/1b92dacf82028c2019b46c5385745973_m.webp",
       "category": "city",
       "published": 1797327683000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:15:darsik",
-      "title": "Ташкент глазами путешественника: Дарья Сиротина выпустила новый путеводитель по столице Узбекистана",
-      "description": "Издание посвящено архитектуре, гастрономии, ремеслам, современному искусству и людям, которые сегодня формируют облик столицы Узбекистана.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/15/darsik",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/a41e83f7986bb2e233447e80dad3d8f9_m.webp",
-      "category": "city",
-      "published": 1797317340000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:14:kiut",
-      "title": "Когда усилия приносят результат: в Кимё вручили образовательные гранты и именные стипендии",
-      "description": "11 декабря университете Кимё наградили студентов за достижения в учёбе, науке, спорте и общественной жизни. Среди награждённых — 465 обладателей образовательных грантов и 14 победителей конкурса на получение именных стипендий.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/14/kiut",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/9f47aa06e5fe05e84d5b8a88d4075c7c_m.webp",
-      "category": "city",
-      "published": 1797256800000,
       "venue": null
     },
     {
