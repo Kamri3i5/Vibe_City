@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-23T12:52:06.420Z",
+  "updatedAt": "2026-12-24T12:56:37.637Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:24:yandex-maps",
+      "title": "Yandex Maps поможет встретить новогодний караван Coca-Cola в Узбекистане",
+      "description": "Жители семи городов Узбекистана смогут в реальном времени следить за движением новогоднего каравана Coca-Cola по стране в Yandex Maps. Это поможет заранее выбрать удобное место и время для встречи с праздничными грузовиками.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/yandex-maps",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/9f0a3fbc4ed80d4f7c5d4704e2a8a813_m.webp",
+      "category": "city",
+      "published": 1798113600000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:24:coca-cola-caravan",
+      "title": "Легендарный новогодний караван Coca-Cola впервые отправится во все регионы Узбекистана",
+      "description": "В преддверии Нового года караван Coca-Cola впервые проедет по всем регионам Узбекистана. В праздничную программу войдут выступления артистов, DJ-сеты, интерактивные развлечения и поездки на двухэтажном автобусе Coca-Cola Caravan Express.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/coca-cola-caravan",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/b04c37c71e9e38d2f637729bf0d12189_m.webp",
+      "category": "city",
+      "published": 1798099200000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:24:baku",
+      "title": "В Баку на выходные: как за два дня увидеть море, сменить обстановку и немного пожить красивой жизнью",
+      "description": "Мы решили посмотреть на этот город с точки зрения жителя Ташкента: насколько удобно сюда прилететь на выходные, сколько денег взять с собой, что посмотреть, где поесть и как провести два дня так, чтобы после отдыха не понадобился еще один отдых.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/baku",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/7f42b316ac96837ae7fca764bc538422_m.webp",
+      "category": "city",
+      "published": 1798097400000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:23:bus",
       "title": "В Ташкенте запустят новый автобусный маршрут",
@@ -97,36 +127,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/3167ee4b1da165a8ffe240c7acc78ac4_m.webp",
       "category": "city",
       "published": 1797583020000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:18:beldersoy",
-      "title": "Новый год в горах: Beldersoy Resort & Spa представил три праздничные программы",
-      "description": "Beldersoy Resort & Spa приглашает встретить Новый год в атмосфере сказки «Щелкунчик»: гастрономия мирового уровня, выступления любимых звёзд и завораживающие зимние пейзажи вдали от городской суеты.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/beldersoy",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/e11465079167620157cf8a4ab016644b_m.webp",
-      "category": "city",
-      "published": 1797580800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:18:weather",
-      "title": "Дождь, мокрый снег и туман ожидаются в столице",
-      "description": "Прогноз погоды в Ташкенте на выходные 19 и 20 декабря.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/4fbda38bad1256713b447f10ffd2c195_m.webp",
-      "category": "city",
-      "published": 1797576846000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:15:uzpost-fest",
-      "title": "Письма Деду Морозу, открытки и квесты: как прошел новогодний UzPost Fest в Ташкенте",
-      "description": "На три дня Главпочтамт превратился в мастерскую Деда Мороза, где посетители могли написать письма, сделать открытки своими руками, поучаствовать в мастер-классах и даже стать частью новогодней почтовой службы.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/15/uzpost-fest",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/1b92dacf82028c2019b46c5385745973_m.webp",
-      "category": "city",
-      "published": 1797327683000,
       "venue": null
     },
     {
