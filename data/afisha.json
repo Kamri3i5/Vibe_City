@@ -1,8 +1,48 @@
 {
-  "updatedAt": "2026-12-24T12:56:37.637Z",
+  "updatedAt": "2026-12-25T12:48:40.952Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:25:weather",
+      "title": "Ожидается морозная суббота и небольшое потепление в воскресенье",
+      "description": "Прогноз погоды в Ташкенте на выходные 26 и 27 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/3385b793957cece83155762b5bffce86_m.webp",
+      "category": "city",
+      "published": 1798196690000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:25:26-27-december",
+      "title": "Куда пойти на выходных в Ташкенте, 26 и 27 декабря",
+      "description": "Семь кинопремьер, новогодний квартирник, спектакли, ярмарка изделий ручной работы, комедийное шоу «Прожарка Деда Мороза», новогодние празднества на гастрономических улицах и другие мероприятия предстоящих выходных.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/26-27-december",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/514e76f87238ed0e6fa68b99ade39ca2_m.webp",
+      "category": "city",
+      "published": 1798194840000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:25:lipton",
+      "title": "В Ташкенте откроется пространство зимнего веселья Lipton",
+      "description": "В дни новогодних каникул Lipton приглашает жителей и гостей Ташкента в парк «Миллий бог», где с 25 декабря по 3 января будут проходить творческие мастер-классы и интерактивные развлечения, а также работать тематическая фотозона.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/lipton",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/9619d380a41bab9fd3caa573e12872f1_m.webp",
+      "category": "city",
+      "published": 1798192800000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:25:extraordinary-christmas-trees",
+      "title": "Красивые и необычные елки Ташкента к Новому году 2027",
+      "description": "Одну собрали из икатовых подушек, другую украсили восточными коврами, третьей сшили вечернее платье.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/extraordinary-christmas-trees",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/6fa099c55409fd645a1db8e157e4c796_m.webp",
+      "category": "city",
+      "published": 1798192200000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:24:yandex-maps",
       "title": "Yandex Maps поможет встретить новогодний караван Coca-Cola в Узбекистане",
@@ -88,46 +128,6 @@
           69.245
         ]
       }
-    },
-    {
-      "id": "ru:gorod:2026:12:21:weather",
-      "title": "В столице после снегопада температура опустится до -9°",
-      "description": "Прогноз погоды на рабочую неделю с 21 по 25 декабря.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/21/weather",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/83ceb0ad58d622f8b0476722db9236d5_m.webp",
-      "category": "city",
-      "published": 1797828428000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:18:tgi-fridays",
-      "title": "Новый год в TGI Fridays: праздничная шоу-программа и розыгрыш iPhone 18 Pro Max",
-      "description": "31 декабря ресторан TGI Fridays приглашает гостей встретить 2027 год за праздничным ужином с живой музыкой, развлекательной программой и розыгрышем 15 ценных призов.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/tgi-fridays",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/608d6ba130f31afbd02d7fcd69dca49a_m.webp",
-      "category": "city",
-      "published": 1797609600000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:18:new-year",
-      "title": "Где пройдут новогодние гуляния в Ташкенте — 18 локаций и расписание",
-      "description": "С 21 декабря по 10 января праздничные мероприятия пройдут во всех районах столицы. Главную елку откроют 25 декабря на площади перед Национальной библиотекой имени Алишера Навои.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/new-year",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/ff57cd9125fbb320fae95500b0e523ab_m.webp",
-      "category": "city",
-      "published": 1797594710000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:18:19-20-december",
-      "title": "Куда пойти на выходных в Ташкенте, 19 и 20 декабря",
-      "description": "«Дюна: Часть третья» и еще шесть кинопремьер, фестиваль GeekCon, новогодний Teplo Market, шахматный турнир, концерт Ани Лорак и шоу Бурака Озчивита с Bravo Orchestra, спектакли, детское шоу в Планетарии и другие мероприятия предстоящих выходных.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/18/19-20-december",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/3167ee4b1da165a8ffe240c7acc78ac4_m.webp",
-      "category": "city",
-      "published": 1797583020000,
-      "venue": null
     },
     {
       "id": "ru:exhibitions:2026:12:11:virgil-abloh-archive",
