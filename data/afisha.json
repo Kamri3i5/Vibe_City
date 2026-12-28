@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-25T12:48:40.952Z",
+  "updatedAt": "2026-12-28T15:04:22.558Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:theatres:2026:12:28:uzcard",
+      "title": "Новогодняя сказка на балетной сцене: UZCARD выступает генеральным партнером премьеры «Питер Пэн»",
+      "description": "Платежная система UZCARD стала генеральным партнером новогодней премьеры балета «Питер Пэн» на сцене Большого театра имени Алишера Навои. Постановка Саиджона Мухаммедова проходит с 24 декабря 2026 года по 7 января 2027 года.",
+      "url": "https://www.afisha.uz/ru/theatres/2026/12/28/uzcard",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/769d37fd8b51af5df7d97e049c4db191_m.webp",
+      "category": "theatre",
+      "published": 1798466400000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:28:alma",
+      "title": "Зимние каникулы в Алматы: почему стоит посетить Almaty Museum of Arts",
+      "description": "Рассказываем, чем он знаменит и какие выставки здесь можно увидеть этой зимой.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/28/alma",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/f407a5e8978ae3792cd501f30c78279e_m.webp",
+      "category": "city",
+      "published": 1798452000000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:28:weather",
+      "title": "В столице к Новому году потеплеет до +8°",
+      "description": "Прогноз погоды в Ташкенте на последние рабочие дни 2026 года — с 28 по 30 декабря.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/28/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/62ed095bfdc62b86d542e1a0b207db6f_m.webp",
+      "category": "city",
+      "published": 1798433967000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:25:weather",
       "title": "Ожидается морозная суббота и небольшое потепление в воскресенье",
@@ -102,32 +132,6 @@
       "category": "city",
       "published": 1797948000000,
       "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:22:jeton",
-      "title": "Кофе вместо кассы: как устроен Jeton — первая кофейня в ташкентском метро",
-      "description": "На станции метро «Беруний», на месте бывшей кассы, открылась первая кофейня Jeton. Afisha.uz предоставляет информацию о её интерьере, ценах и новых филиалах, которые откроются в ближайшее время.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/22/jeton",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/dc506560e1f9f5f4a27c6614123e2e50_m.webp",
-      "category": "city",
-      "published": 1797942000000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:21:magic-city",
-      "title": "Magic City и Pepsi представляют большую новогоднюю шоу-программу",
-      "description": "Парк Magic City приглашает детей и взрослых на ежедневные праздничные мероприятия с участием сказочных героев, театральными постановками и конкурсов с призами от Pepsi. Вход свободный.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/21/magic-city",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/66ef2421c40f75f6bff8c31457194c9e_m.webp",
-      "category": "city",
-      "published": 1797847200000,
-      "venue": {
-        "name": "Magic City",
-        "coords": [
-          41.3036,
-          69.245
-        ]
-      }
     },
     {
       "id": "ru:exhibitions:2026:12:11:virgil-abloh-archive",
@@ -415,16 +419,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/03/349e5ee66219e0d5dbb397497ef6a29f_m.webp",
       "category": "theatre",
       "published": 1772799259000,
-      "venue": null
-    },
-    {
-      "id": "ru:theatres:2026:02:20:tickets",
-      "title": "«Афиша» открыла онлайн-продажу билетов в Русский драматический театр",
-      "description": "На сайте доступен репертуар на ближайший месяц, а также открыта возможность покупки билетов онлайн.",
-      "url": "https://www.afisha.uz/ru/theatres/2026/02/20/tickets",
-      "image": "https://www.afisha.uz/uploads/media/2026/02/25c6edbcee31795e2b7cf38d7d2cf35d_m.webp",
-      "category": "theatre",
-      "published": 1771596660000,
       "venue": null
     }
   ]
