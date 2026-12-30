@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-30T13:22:59.566Z",
+  "updatedAt": "2026-12-30T23:04:22.134Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:30:yandex-go",
+      "title": "В Yandex Go рассказали, как сэкономить на поездках в праздники",
+      "description": "Специалисты Yandex Go проанализировали спрос на поездки в Узбекистане за последние два года и рассказали, в какие часы новогодних праздников стоимость авто может быть ниже и как еще можно сэкономить на поездке.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/yandex-go",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/753c2b0b5ce2e0d3c7c178d516537ff0_m.webp",
+      "category": "city",
+      "published": 1798639200000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:30:yandex",
       "title": "«Еда» в Yandex Go и «Легкое Ретро» выпустили коллекцию одежды по мотивам новогодних блюд",
@@ -127,16 +137,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/9619d380a41bab9fd3caa573e12872f1_m.webp",
       "category": "city",
       "published": 1798192800000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:25:extraordinary-christmas-trees",
-      "title": "Красивые и необычные елки Ташкента к Новому году 2027",
-      "description": "Одну собрали из икатовых подушек, другую украсили восточными коврами, третьей сшили вечернее платье.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/extraordinary-christmas-trees",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/6fa099c55409fd645a1db8e157e4c796_m.webp",
-      "category": "city",
-      "published": 1798192200000,
       "venue": null
     },
     {
