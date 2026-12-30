@@ -1,8 +1,58 @@
 {
-  "updatedAt": "2026-12-29T14:11:50.278Z",
+  "updatedAt": "2026-12-30T13:22:59.566Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2026:12:30:yandex",
+      "title": "«Еда» в Yandex Go и «Легкое Ретро» выпустили коллекцию одежды по мотивам новогодних блюд",
+      "description": "Ташкентский бренд «Легкое Ретро» и сервис доставки еды в Yandex Go представили лимитированную коллекцию одежды и аксессуаров, посвященную оливье, селедке под шубой и сладостям. До конца января вещи будут доступны в поп-апе в ресторане Tosh.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/yandex",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/943642da302b3dca96ff9e6895dcc392_m.webp",
+      "category": "city",
+      "published": 1798635600000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:30:kapitalbank",
+      "title": "Тепло, которое объединяет: «Капиталбанк» дарит Ташкенту котодомики",
+      "description": "В преддверии Нового года «Капиталбанк» воплощает в жизнь маленькую добрую историю: с проектом «Мушуккент» банк реализует социально-экологическую инициативу, в рамках которой в Ташкенте появятся 20 специальных домиков, оборудованных системой обогрева.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/kapitalbank",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/faa9e2eaf812e2067fab2682b7d9cb28_m.webp",
+      "category": "city",
+      "published": 1798632000000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:30:december31-january3",
+      "title": "Куда пойти на выходных в Ташкенте, с 31 декабря по 3 января",
+      "description": "Восемь новогодних кинопремьер, марафон утром 1 января, праздничные программы с концертами в парках, выставки, спектакли с шоу для детей и другие мероприятия длинных выходных.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/december31-january3",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/a34fed3482915bb01ff6b38502471535_m.webp",
+      "category": "city",
+      "published": 1798628132000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:30:weather",
+      "title": "Теплый Новый год и дождливые выходные ожидаются в столице",
+      "description": "Прогноз погоды в Ташкенте на праздничные выходные с 31 декбаря 2026 по 3 января 2027 года.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/weather",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/43b4c86e0a138bea5015799ab5e106bf_m.webp",
+      "category": "city",
+      "published": 1798617312000,
+      "venue": null
+    },
+    {
+      "id": "ru:gorod:2026:12:30:weekends",
+      "title": "В Узбекистане утвердили дополнительные выходные дни на 2027 год",
+      "description": "На новогодние праздники узбекистанцы отдохнут четыре дня подряд — с 31 декабря 2026 года по 3 января 2027.",
+      "url": "https://www.afisha.uz/ru/gorod/2026/12/30/weekends",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/5c633a4181188163563027cd25cd21ba_m.webp",
+      "category": "city",
+      "published": 1798613728000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:29:new-year-vibes-at-tashkentcitymall",
       "title": "Как украсили Tashkent City Mall к Новому году 2027. Фото",
@@ -87,56 +137,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/6fa099c55409fd645a1db8e157e4c796_m.webp",
       "category": "city",
       "published": 1798192200000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:24:yandex-maps",
-      "title": "Yandex Maps поможет встретить новогодний караван Coca-Cola в Узбекистане",
-      "description": "Жители семи городов Узбекистана смогут в реальном времени следить за движением новогоднего каравана Coca-Cola по стране в Yandex Maps. Это поможет заранее выбрать удобное место и время для встречи с праздничными грузовиками.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/yandex-maps",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/9f0a3fbc4ed80d4f7c5d4704e2a8a813_m.webp",
-      "category": "city",
-      "published": 1798113600000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:24:coca-cola-caravan",
-      "title": "Легендарный новогодний караван Coca-Cola впервые отправится во все регионы Узбекистана",
-      "description": "В преддверии Нового года караван Coca-Cola впервые проедет по всем регионам Узбекистана. В праздничную программу войдут выступления артистов, DJ-сеты, интерактивные развлечения и поездки на двухэтажном автобусе Coca-Cola Caravan Express.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/coca-cola-caravan",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/b04c37c71e9e38d2f637729bf0d12189_m.webp",
-      "category": "city",
-      "published": 1798099200000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:24:baku",
-      "title": "В Баку на выходные: как за два дня увидеть море, сменить обстановку и немного пожить красивой жизнью",
-      "description": "Мы решили посмотреть на этот город с точки зрения жителя Ташкента: насколько удобно сюда прилететь на выходные, сколько денег взять с собой, что посмотреть, где поесть и как провести два дня так, чтобы после отдыха не понадобился еще один отдых.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/24/baku",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/7f42b316ac96837ae7fca764bc538422_m.webp",
-      "category": "city",
-      "published": 1798097400000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:23:bus",
-      "title": "В Ташкенте запустят новый автобусный маршрут",
-      "description": "На линии планируют задействовать новые автобусы Higer средней вместимости, рассчитанные на перевозку до 65 пассажиров.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/23/bus",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/a1a59e30810858823a90ba2a8e7282b0_m.webp",
-      "category": "city",
-      "published": 1798020124000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:23:mobiuz",
-      "title": "Mobiuz запускает безлимитный тариф Barakali Yil и акцию «Новогодняя удача»",
-      "description": "Мобильный оператор Mobiuz представил тариф Barakali Yil с безлимитным интернетом на год и акцию «Новогодняя удача» с пятью ноутбуками Apple MacBook Air M4 в качестве призов.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/23/mobiuz",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/ecc05db572e7c9f4a5a0a91c1d7089fc_m.webp",
-      "category": "city",
-      "published": 1798012800000,
       "venue": null
     },
     {
