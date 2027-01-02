@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-31T13:39:16.461Z",
+  "updatedAt": "2027-01-02T04:00:14.743Z",
   "source": "https://www.afisha.uz",
   "attribution": "Данные о событиях: Afisha.uz",
   "events": [
+    {
+      "id": "ru:gorod:2027:01:02:date-ideas",
+      "title": "12 небанальных идей для свиданий в Ташкенте и за городом",
+      "description": "От гастрономического расследования в поисках идеального бургера до выходных в пятизвездочном отеле в горах. Степень романтичности регулировали с оглядкой на ромкомы нулевых.",
+      "url": "https://www.afisha.uz/ru/gorod/2027/01/02/date-ideas",
+      "image": "https://www.afisha.uz/uploads/media/2026/12/6f9e47a8deb3e0d3094c5a044b47da00_m.webp",
+      "category": "city",
+      "published": 1798862400000,
+      "venue": null
+    },
     {
       "id": "ru:gorod:2026:12:30:yandex-go",
       "title": "В Yandex Go рассказали, как сэкономить на поездках в праздники",
@@ -127,16 +137,6 @@
       "image": "https://www.afisha.uz/uploads/media/2026/12/514e76f87238ed0e6fa68b99ade39ca2_m.webp",
       "category": "city",
       "published": 1798194840000,
-      "venue": null
-    },
-    {
-      "id": "ru:gorod:2026:12:25:lipton",
-      "title": "В Ташкенте откроется пространство зимнего веселья Lipton",
-      "description": "В дни новогодних каникул Lipton приглашает жителей и гостей Ташкента в парк «Миллий бог», где с 25 декабря по 3 января будут проходить творческие мастер-классы и интерактивные развлечения, а также работать тематическая фотозона.",
-      "url": "https://www.afisha.uz/ru/gorod/2026/12/25/lipton",
-      "image": "https://www.afisha.uz/uploads/media/2026/12/9619d380a41bab9fd3caa573e12872f1_m.webp",
-      "category": "city",
-      "published": 1798192800000,
       "venue": null
     },
     {
